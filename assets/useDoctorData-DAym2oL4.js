@@ -1,0 +1,2 @@
+import{u,J as c,af as l,ag as m,ah as f,ai as g,aj as p,ak as y}from"./index-T0dAzgoV.js";import{l as M}from"./events-BwkPV1OB.js";function b(){const{profile:t}=u(),s=t?.uid??"";return c(async()=>{const[a,e,i,o,n,r]=await Promise.all([l(s),m(s),f(s),g(s),p(),M("doctor",s)]);return{membership:a,requests:e,notifications:i,payments:o,settings:y(n),events:r}},[s])}export{b as u};
+//# sourceMappingURL=useDoctorData-DAym2oL4.js.map
