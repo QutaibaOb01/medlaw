@@ -122,6 +122,9 @@ firebase deploy --only storage                               # بعد تفعيل
 
 الناتج `dist/` موقع ثابت (SPA). أي استضافة تدعم إعادة توجيه كل المسارات إلى `index.html` تكفي:
 
+- **GitHub Pages (الرابط المؤقت الحالي)**: https://qutaibaob01.github.io/medlaw/ — مربوط بـ Firebase، والنسخة التجريبية ببيانات وهمية على https://qutaibaob01.github.io/medlaw/demo/ .
+  للتحديث بعد أي تعديل: `npm run deploy:pages` (يبني الموقع وينشره على فرع `gh-pages`).
+
 - **Firebase Hosting**: `npm run build && firebase deploy --only hosting` (الإعداد في `firebase.json` مع ترويسات أمان).
 - **استضافة أخرى / الدومين الخاص**: ارفع محتوى `dist/` وأضف قاعدة SPA (مثال Apache: `FallbackResource /index.html`). إن تعذّر ذلك استخدم `VITE_ROUTER_MODE=hash`.
 - أضف الدومين إلى Firebase Console ← Authentication ← Settings ← **Authorized domains**.
