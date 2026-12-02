@@ -1,0 +1,65 @@
+:root {
+  /* Brand */
+  --navy: #0b2545;
+  --navy-2: #13315c;
+  --navy-3: #1b406f;
+  --navy-line: #2a4b78;
+  --teal: #0a7b7e;
+  --teal-hover: #086669;
+  --teal-dark: #075e61;
+  --teal-bright: #14a7a0;
+  --teal-light: #7fe3dc;
+  --teal-tint: #e3f6f5;
+  --teal-tint-2: #f4fbfb;
+  --sky: #f2f8fd;
+  --sky-2: #dceffc;
+  --blue: #2d7dd2;
+  --blue-dark: #1a4f8b;
+  --blue-tint: #e5f0fb;
+
+  /* Text & surfaces */
+  --ink: #0b2545;
+  --ink-2: #22344b;
+  --text-2: #3d4f66;
+  --muted: #5b6b80;
+  --on-dark: #c9d6e6;
+  --on-dark-2: #a9bbd1;
+  --line: #dce6f0;
+  --line-2: #e6eef6;
+  --line-3: #eef2f7;
+  --surface: #ffffff;
+  --app-bg: #f4f7fb;
+
+  /* Status */
+  --danger: #b42318;
+  --danger-hover: #971d13;
+  --danger-tint: #fdeaea;
+  --danger-tint-2: #fff5f4;
+  --danger-line: #f6d3cf;
+  --amber-bg: #fbf3df;
+  --amber-line: #ebddb4;
+  --amber-text: #6e5214;
+  --green-bg: #e3f4ea;
+  --green-line: #c3e6d0;
+  --green-text: #1e6b3a;
+  --gray-bg: #eef2f7;
+
+  /* Home hero background — change this one value to restyle the hero */
+  --hero-bg: var(--navy);
+
+  /* Shape */
+  --radius-xs: 8px;
+  --radius-sm: 12px;
+  --radius: 16px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+  --shadow-sm: 0 1px 3px rgba(11, 37, 69, 0.08);
+  --shadow: 0 24px 48px rgba(11, 37, 69, 0.12);
+  --shadow-lg: 0 30px 60px rgba(2, 10, 24, 0.35);
+
+  /* Type */
+  --font: 'Readex Pro', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+  --font-latin: 'IBM Plex Sans', 'Readex Pro', system-ui, sans-serif;
+
+  --container: 1280px;
+}

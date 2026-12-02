@@ -1,0 +1,400 @@
+rules_version = '2';
+
+// MedLaw — Cloud Firestore Security Rules
+// Principle: every read/write is denied unless a rule below allows it.
+// Roles live in users/{uid}.role and can only be set by an active admin.
+// Doctor, lawyer and admin each get their own, narrower set of permissions (§17, §22-3/4/5/7/8).
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- helpers ----------
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function userPath(uid) {
+      return /databases/$(database)/documents/users/$(uid);
+    }
+
+    function reqPath(id) {
+      return /databases/$(database)/documents/requests/$(id);
+    }
+
+    function me() {
+      return get(userPath(request.auth.uid)).data;
+    }
+
+    function hasProfile() {
+      return signedIn() && exists(userPath(request.auth.uid));
+    }
+
+    function isActiveUser() {
+      return hasProfile() && me().status == 'active';
+    }
+
+    function hasRole(role) {
+      return hasProfile() && me().role == role && me().status == 'active';
+    }
+
+    function isAdmin() {
+      return hasRole('admin');
+    }
+
+    function isLawyer() {
+      return hasRole('lawyer');
+    }
+
+    function isActiveDoctor() {
+      return hasRole('doctor');
+    }
+
+    // pending or active doctor (may pay before the account is approved)
+    function isDoctorAccount() {
+      return hasProfile() && me().role == 'doctor' && me().status in ['pending', 'active'];
+    }
+
+    // client timestamps must be close to the server time
+    function recent(t) {
+      return t is number
+        && t > request.time.toMillis() - 600000
+        && t < request.time.toMillis() + 600000;
+    }
+
+    function changedKeys() {
+      return request.resource.data.diff(resource.data).affectedKeys();
+    }
+
+    function membershipPath(uid) {
+      return /databases/$(database)/documents/memberships/$(uid);
+    }
+
+    function hasActiveMembership() {
+      return exists(membershipPath(request.auth.uid))
+        && get(membershipPath(request.auth.uid)).data.status == 'active'
+        && get(membershipPath(request.auth.uid)).data.endAt > request.time.toMillis();
+    }
+
+    // the same batch must consume exactly one unit of the given quota
+    function consumed(field) {
+      return getAfter(membershipPath(request.auth.uid)).data[field]
+        == get(membershipPath(request.auth.uid)).data[field] + 1;
+    }
+
+    // an out-of-quota request may be filed as a paid additional service
+    function quotaExhausted(type) {
+      let m = get(membershipPath(request.auth.uid)).data;
+      return type == 'consultation'
+        ? m.consultationsUsed >= m.consultationsLimit
+        : m.documentReviewsUsed >= m.documentReviewsLimit;
+    }
+
+    // ---------- users ----------
+    match /users/{userId} {
+      allow read: if signedIn() && (request.auth.uid == userId || isAdmin());
+
+      // self-registration is always a pending doctor; staff accounts are created by an admin
+      allow create: if isAdmin()
+        || (signedIn() && request.auth.uid == userId
+            && request.resource.data.uid == userId
+            && request.resource.data.role == 'doctor'
+            && request.resource.data.status == 'pending'
+            && request.resource.data.phoneVerified == false
+            && request.resource.data.email == request.auth.token.email
+            && !request.resource.data.keys().hasAny(['reviewNote']));
+
+      // a user may edit their own profile, but never role/status/licence number/sector;
+      // phoneVerified can only become true with a verified phone on the ID token
+      allow update: if isAdmin()
+        || (signedIn() && request.auth.uid == userId
+            && !changedKeys().hasAny(['uid', 'role', 'status', 'sector', 'email', 'licenseNumber', 'reviewNote', 'createdAt', 'consentAt'])
+            && (request.resource.data.phoneVerified == false
+                || resource.data.phoneVerified == true
+                || request.auth.token.phone_number == request.resource.data.phone));
+
+      allow delete: if false;
+    }
+
+    // ---------- public catalogue (prices & texts are managed by the admin, §22-2/10) ----------
+    match /packages/{packageId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /settings/{settingId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // ---------- coupons: a code can be checked at checkout, only admins list or edit ----------
+    match /coupons/{code} {
+      allow get: if signedIn();
+      allow list, write: if isAdmin();
+    }
+
+    // ---------- memberships (activated by the admin only) ----------
+    match /memberships/{userId} {
+      allow read: if signedIn() && (request.auth.uid == userId || isAdmin());
+      allow create: if isAdmin();
+
+      allow update: if isAdmin()
+        || (isActiveDoctor() && request.auth.uid == userId
+            && resource.data.status == 'active'
+            && changedKeys().hasOnly(['consultationsUsed', 'documentReviewsUsed', 'updatedAt'])
+            && request.resource.data.consultationsUsed >= resource.data.consultationsUsed
+            && request.resource.data.documentReviewsUsed >= resource.data.documentReviewsUsed
+            && request.resource.data.consultationsUsed + request.resource.data.documentReviewsUsed
+               == resource.data.consultationsUsed + resource.data.documentReviewsUsed + 1
+            && request.resource.data.consultationsUsed <= resource.data.consultationsLimit
+            && request.resource.data.documentReviewsUsed <= resource.data.documentReviewsLimit);
+
+      allow delete: if false;
+    }
+
+    // ---------- payments (confirmed by the admin only) ----------
+    match /payments/{paymentId} {
+      // the reported amount must match the package price and an active coupon
+      function validPrice() {
+        let d = request.resource.data;
+        let pkg = get(/databases/$(database)/documents/packages/$(d.packageId)).data;
+        return pkg.active == true
+          && (!('cycles' in pkg) || d.billingCycle in pkg.cycles)
+          && d.listPriceJod == (d.billingCycle == 'monthly' ? pkg.monthlyPrice : pkg.annualPrice)
+          && d.discountJod >= 0 && d.discountJod <= d.listPriceJod
+          && d.amountJod == d.listPriceJod - d.discountJod
+          && (d.couponCode == ''
+              ? d.discountJod == 0
+              : get(/databases/$(database)/documents/coupons/$(d.couponCode)).data.active == true);
+      }
+
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+
+      allow create: if isAdmin()
+        || (isDoctorAccount()
+            && request.resource.data.uid == request.auth.uid
+            && request.resource.data.status == 'pending_review'
+            && request.resource.data.method in ['paypal', 'cliq', 'bank_transfer']
+            && recent(request.resource.data.createdAt)
+            && !request.resource.data.keys().hasAny(['reviewedAt', 'reviewedBy', 'refundStatus'])
+            && validPrice());
+
+      // the member may request a refund on a confirmed payment within the policy window (§12)
+      allow update: if isAdmin()
+        || (signedIn() && resource.data.uid == request.auth.uid
+            && resource.data.status == 'confirmed'
+            && !('refundStatus' in resource.data)
+            && request.resource.data.refundStatus == 'requested'
+            && changedKeys().hasOnly(['refundStatus', 'refundReason', 'refundRequestedAt'])
+            && recent(request.resource.data.refundRequestedAt)
+            && request.time.toMillis() - resource.data.createdAt <= 14 * 86400000);
+
+      allow delete: if false;
+    }
+
+    // ---------- legal requests (each with its own reference number, §22-6) ----------
+    match /requests/{requestId} {
+      function isOwner() {
+        return signedIn() && resource.data.doctorId == request.auth.uid;
+      }
+
+      // §22-4: a lawyer only ever sees the files assigned to them
+      function isAssignedLawyer() {
+        return isLawyer() && resource.data.lawyerUid == request.auth.uid;
+      }
+
+      allow read: if isAdmin() || isOwner() || isAssignedLawyer();
+
+      allow create: if isActiveDoctor()
+        && hasActiveMembership()
+        && request.resource.data.doctorId == request.auth.uid
+        && request.resource.data.lawyerId == null
+        && request.resource.data.lawyerUid == null
+        && request.resource.data.type in ['consultation', 'document_review', 'defense', 'urgent']
+        && request.resource.data.status == (request.resource.data.type == 'defense' ? 'conflict_review' : 'received')
+        && request.resource.data.ref is string
+        && recent(request.resource.data.createdAt)
+        && !request.resource.data.keys().hasAny(['startedAt', 'respondedAt', 'closedAt', 'closeReason', 'durationMinutes'])
+        && (request.resource.data.type in ['consultation', 'document_review']
+            ? (request.resource.data.additional == true
+                ? quotaExhausted(request.resource.data.type)
+                : consumed(request.resource.data.type == 'consultation' ? 'consultationsUsed' : 'documentReviewsUsed'))
+            : request.resource.data.additional == false)
+        && (request.resource.data.type != 'defense' || request.resource.data.conflictCheck.status == 'pending');
+
+      // the reference number, owner and type never change; a defense file gets a lawyer
+      // only after the conflict-of-interest check is cleared (§22-5)
+      allow update: if (isAdmin()
+            && !changedKeys().hasAny(['ref', 'doctorId', 'type', 'createdAt'])
+            && (request.resource.data.type != 'defense'
+                || request.resource.data.lawyerUid == null
+                || request.resource.data.conflictCheck.status == 'cleared'))
+        || (isAssignedLawyer()
+            && changedKeys().hasOnly(['status', 'updatedAt', 'startedAt', 'respondedAt', 'closedAt', 'closeReason', 'durationMinutes'])
+            && (!changedKeys().hasAny(['status'])
+                || request.resource.data.status in ['awaiting_poa', 'in_proceedings', 'awaiting_hearing', 'in_progress', 'answered',
+                                                    'in_review', 'completed', 'updated', 'awaiting_info', 'closed']));
+
+      allow delete: if false;
+
+      function parentReq() {
+        return get(reqPath(requestId)).data;
+      }
+
+      function parentAfter() {
+        return getAfter(reqPath(requestId)).data;
+      }
+
+      // notes — each one is either visible to the doctor or internal (§5, §22-8)
+      match /updates/{updateId} {
+        allow read: if isAdmin()
+          || (isLawyer() && parentReq().lawyerUid == request.auth.uid)
+          || (signedIn() && parentReq().doctorId == request.auth.uid && resource.data.visibility == 'doctor');
+
+        allow create: if signedIn()
+          && request.resource.data.authorId == request.auth.uid
+          && request.resource.data.visibility in ['doctor', 'internal']
+          && recent(request.resource.data.createdAt)
+          && (isAdmin()
+              || (isLawyer() && parentAfter().lawyerUid == request.auth.uid && request.resource.data.authorRole == 'lawyer')
+              || (parentAfter().doctorId == request.auth.uid
+                  && request.resource.data.visibility == 'doctor'
+                  && request.resource.data.authorRole == 'doctor'
+                  && !request.resource.data.keys().hasAny(['statusFrom', 'statusTo'])));
+
+        allow update, delete: if false; // immutable, dated log (§22-7)
+      }
+
+      // file metadata — doctors can attach defense documents only after the conflict check (§22-5)
+      match /files/{fileId} {
+        allow read: if isAdmin()
+          || (isLawyer() && parentReq().lawyerUid == request.auth.uid)
+          || (signedIn() && parentReq().doctorId == request.auth.uid);
+
+        allow create: if signedIn()
+          && request.resource.data.uploadedBy == request.auth.uid
+          && request.resource.data.version in ['original', 'revised']
+          && recent(request.resource.data.createdAt)
+          && (isAdmin()
+              || (isLawyer() && parentReq().lawyerUid == request.auth.uid)
+              || (parentReq().doctorId == request.auth.uid
+                  && parentReq().status != 'closed'
+                  && (parentReq().type != 'defense' || parentReq().conflictCheck.status == 'cleared')));
+
+        allow update, delete: if false;
+      }
+    }
+
+    // ---------- appointments, hearings, deadlines ----------
+    match /events/{eventId} {
+      function eventRequest() {
+        return get(reqPath(request.resource.data.requestId)).data;
+      }
+
+      allow read: if isAdmin()
+        || (signedIn() && resource.data.doctorId == request.auth.uid)
+        || (isLawyer() && resource.data.lawyerUid == request.auth.uid);
+
+      allow create: if signedIn()
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.cancelled == false
+        && request.resource.data.at is number
+        && recent(request.resource.data.createdAt)
+        && request.resource.data.doctorId == eventRequest().doctorId
+        && (isAdmin()
+            || (isLawyer()
+                && eventRequest().lawyerUid == request.auth.uid
+                && request.resource.data.lawyerUid == request.auth.uid));
+
+      allow update: if isAdmin()
+        || (isLawyer() && resource.data.lawyerUid == request.auth.uid && changedKeys().hasOnly(['cancelled']));
+
+      allow delete: if false;
+    }
+
+    // ---------- lawyer work log (append-only) ----------
+    match /timeEntries/{entryId} {
+      allow read: if isAdmin() || (isLawyer() && resource.data.lawyerUid == request.auth.uid);
+
+      allow create: if isLawyer()
+        && request.resource.data.lawyerUid == request.auth.uid
+        && get(reqPath(request.resource.data.requestId)).data.lawyerUid == request.auth.uid
+        && request.resource.data.minutes is int
+        && request.resource.data.minutes > 0
+        && request.resource.data.minutes <= 1440
+        && recent(request.resource.data.createdAt);
+
+      allow update, delete: if false;
+    }
+
+    // ---------- lawyers directory ----------
+    match /lawyers/{lawyerId} {
+      allow read: if isAdmin() || (isLawyer() && resource.data.linkedUid == request.auth.uid);
+      allow write: if isAdmin();
+    }
+
+    // ---------- notifications ----------
+    match /notifications/{notificationId} {
+      // a doctor may notify the lawyer of their own file, and the assigned lawyer the doctor
+      function notifiesRequestParty() {
+        let n = request.resource.data;
+        let r = get(reqPath(n.requestId)).data;
+        return (r.doctorId == request.auth.uid && n.uid == r.lawyerUid)
+          || (isLawyer() && r.lawyerUid == request.auth.uid && n.uid == r.doctorId);
+      }
+
+      // `get` on a missing id is allowed so reminders can be created once (deterministic ids)
+      allow get: if signedIn() && (resource == null || resource.data.uid == request.auth.uid || isAdmin());
+      allow list: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+
+      allow create: if signedIn()
+        && request.resource.data.read == false
+        && recent(request.resource.data.createdAt)
+        && (isAdmin()
+            || request.resource.data.uid == request.auth.uid
+            || ('requestId' in request.resource.data && notifiesRequestParty()));
+
+      allow update: if signedIn() && resource.data.uid == request.auth.uid
+        && changedKeys().hasOnly(['read']);
+
+      allow delete: if false;
+    }
+
+    // ---------- knowledge center (§13) ----------
+    match /articles/{articleId} {
+      allow read: if isAdmin()
+        || (resource.data.published == true
+            && (resource.data.audience == 'public' || isActiveUser()));
+      allow write: if isAdmin();
+    }
+
+    // ---------- contact form & member support ----------
+    match /contactMessages/{messageId} {
+      allow create: if request.resource.data.keys().hasOnly(['kind', 'uid', 'name', 'email', 'phone', 'subject', 'message', 'status', 'reply', 'createdAt'])
+        && request.resource.data.status == 'new'
+        && request.resource.data.reply == ''
+        && request.resource.data.kind in ['contact', 'support']
+        && (request.resource.data.kind == 'contact' || signedIn())
+        && (request.resource.data.uid == null || (signedIn() && request.resource.data.uid == request.auth.uid))
+        && request.resource.data.name is string && request.resource.data.name.size() <= 120
+        && request.resource.data.email is string && request.resource.data.email.size() <= 160
+        && request.resource.data.subject is string && request.resource.data.subject.size() <= 200
+        && request.resource.data.message is string && request.resource.data.message.size() <= 4000
+        && recent(request.resource.data.createdAt);
+
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow update: if isAdmin();
+      allow delete: if false;
+    }
+
+    // ---------- audit log: append-only, never editable (§14-هـ) ----------
+    match /auditLogs/{logId} {
+      allow read: if isAdmin();
+      allow create: if hasProfile()
+        && request.resource.data.actorId == request.auth.uid
+        && request.resource.data.actorRole == me().role
+        && request.resource.data.keys().hasOnly(['actorId', 'actorName', 'actorRole', 'action', 'targetType', 'targetId', 'details', 'createdAt'])
+        && recent(request.resource.data.createdAt);
+      allow update, delete: if false;
+    }
+  }
+}

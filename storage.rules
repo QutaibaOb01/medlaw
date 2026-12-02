@@ -1,0 +1,60 @@
+rules_version = '2';
+
+// MedLaw — Cloud Storage Security Rules (needs the Blaze plan to enable Storage).
+// Files are private: only the file's doctor, the assigned (active) lawyer and admins can read them.
+// Each request reads at most two Firestore documents (the legal request and the caller's profile).
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function me() {
+      return firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isAdmin() {
+      return me().role == 'admin' && me().status == 'active';
+    }
+
+    function legalRequest(requestId) {
+      return firestore.get(/databases/(default)/documents/requests/$(requestId)).data;
+    }
+
+    // max 20 MB (the admin setting may only lower this), PDF / image / Word only
+    function allowedFile() {
+      return request.resource.size < 20 * 1024 * 1024
+        && request.resource.contentType.matches('application/pdf|image/(png|jpeg|webp)|application/msword|application/vnd[.]openxmlformats-officedocument[.]wordprocessingml[.]document');
+    }
+
+    match /requests/{requestId}/{fileName} {
+      allow read: if signedIn()
+        && (legalRequest(requestId).doctorId == request.auth.uid
+            || (legalRequest(requestId).lawyerUid == request.auth.uid && me().status == 'active')
+            || isAdmin());
+
+      // a doctor uploads defense documents only after the conflict-of-interest check (§22-5)
+      allow create: if signedIn() && allowedFile()
+        && ((legalRequest(requestId).doctorId == request.auth.uid
+             && legalRequest(requestId).status != 'closed'
+             && (legalRequest(requestId).type != 'defense' || legalRequest(requestId).conflictCheck.status == 'cleared'))
+            || (legalRequest(requestId).lawyerUid == request.auth.uid && me().status == 'active')
+            || isAdmin());
+
+      allow update, delete: if false;
+    }
+
+    // lawyer licence-verification documents (§10) — admin only
+    match /lawyers/{lawyerId}/{fileName} {
+      allow read: if signedIn() && isAdmin();
+      allow create: if signedIn() && allowedFile() && isAdmin();
+      allow update, delete: if false;
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

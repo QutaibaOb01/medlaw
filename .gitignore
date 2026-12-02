@@ -1,0 +1,17 @@
+node_modules
+dist
+dist-preview
+*.log
+.DS_Store
+
+# local overrides — never commit
+.env
+.env.local
+.env.*.local
+service-account*.json
+*-firebase-adminsdk-*.json
+
+# firebase
+.firebase
+firebase-debug.log*
+firestore-debug.log*

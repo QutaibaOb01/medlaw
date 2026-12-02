@@ -1,0 +1,357 @@
+/* ---------- Shared additions: public pages, lawyer portal, admin tools, reports, invoice ---------- */
+
+.teal-icon {
+  color: var(--teal-bright);
+  flex: none;
+}
+
+.cards-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+.center-row {
+  display: flex;
+  justify-content: center;
+}
+
+.hp {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Inner page hero ---------- */
+
+.page-hero {
+  background: var(--hero-bg);
+  color: #fff;
+  padding-block: 72px 64px;
+}
+
+.page-hero .eyebrow {
+  color: var(--teal-light);
+}
+
+.page-hero h1 {
+  font-size: clamp(30px, 3.6vw, 46px);
+  line-height: 1.3;
+  max-width: 820px;
+  margin-top: 10px;
+}
+
+.page-hero-lead {
+  margin-top: 16px;
+  max-width: 760px;
+  font-size: 18px;
+  line-height: 1.9;
+  color: var(--on-dark);
+}
+
+.numbered {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-inline-start: 22px;
+  line-height: 1.8;
+  color: var(--text-2);
+}
+
+.numbered li::marker {
+  color: var(--teal);
+  font-weight: 700;
+}
+
+.price-card .stages {
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--sky);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.price-card .stages ul {
+  padding-inline-start: 18px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text-2);
+}
+
+/* ---------- Knowledge article ---------- */
+
+.article-page {
+  max-width: 820px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.prose {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  font-size: 17px;
+  line-height: 2;
+  color: var(--ink-2);
+}
+
+.source-box {
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px dashed var(--line);
+  background: var(--surface);
+}
+
+/* ---------- Portal additions ---------- */
+
+.sidebar-role {
+  white-space: nowrap;
+}
+
+.portal-lawyer .sidebar-role {
+  background: var(--teal-dark);
+  color: #fff;
+}
+
+.portal-admin .sidebar-role {
+  background: #f2c94c;
+  color: var(--navy);
+}
+
+.mini-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.mini-stats > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: var(--radius-xs);
+  background: var(--app-bg);
+}
+
+.mini-stats strong {
+  font-size: 18px;
+}
+
+.mini-stats span {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+@media (max-width: 520px) {
+  .mini-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.reply-box {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-inline-start: 3px solid var(--teal);
+  border-radius: var(--radius-xs);
+  background: var(--teal-tint-2);
+}
+
+.faq-edit {
+  display: flex;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+a.list-item:hover {
+  background: var(--app-bg);
+}
+
+/* ---------- Report bars (single series, one hue = magnitude) ---------- */
+
+.bar-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bar-list li {
+  display: grid;
+  grid-template-columns: minmax(120px, 38%) 1fr auto;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.bar-label {
+  color: var(--ink-2);
+  line-height: 1.4;
+}
+
+.bar-track {
+  height: 12px;
+  border-radius: 0;
+  background: transparent;
+  border-inline-start: 1px solid var(--line);
+}
+
+.bar-fill {
+  display: block;
+  height: 100%;
+  background: var(--teal);
+  border-start-end-radius: 4px;
+  border-end-end-radius: 4px;
+}
+
+.bar-list li:hover .bar-fill,
+.bar-list li:focus-within .bar-fill {
+  background: var(--teal-dark);
+}
+
+.bar-value {
+  font-weight: 600;
+  color: var(--ink);
+  min-width: 48px;
+  text-align: end;
+}
+
+.columns-chart {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 2px;
+  align-items: end;
+  height: 220px;
+  padding-top: 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.columns-chart .col {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
+  position: relative;
+  outline-offset: 2px;
+}
+
+.columns-chart .col-bar {
+  width: min(70%, 36px);
+  background: var(--teal);
+  border-radius: 4px 4px 0 0;
+}
+
+.columns-chart .col:hover .col-bar,
+.columns-chart .col:focus-visible .col-bar {
+  background: var(--teal-dark);
+}
+
+.columns-chart .col-value {
+  font-size: 11px;
+  color: var(--text-2);
+  font-family: var(--font-latin);
+}
+
+.columns-chart .col-label {
+  position: absolute;
+  bottom: -22px;
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.columns-chart + * {
+  margin-top: 30px;
+}
+
+/* ---------- Invoice ---------- */
+
+.invoice {
+  max-width: 860px;
+  margin-inline: auto;
+  gap: 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.invoice-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  padding-bottom: 18px;
+  border-bottom: 2px solid var(--navy);
+}
+
+.invoice-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-end;
+  text-align: end;
+}
+
+.invoice-parties {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.invoice-parties > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--app-bg);
+}
+
+.invoice-table tfoot td {
+  border-top: 2px solid var(--line);
+  padding-top: 12px;
+}
+
+.invoice-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line-2);
+}
+
+@media print {
+  .sidebar,
+  .demo-bar,
+  .no-print,
+  .site-header,
+  .site-footer,
+  .toast {
+    display: none !important;
+  }
+  body,
+  .portal,
+  .portal-main {
+    background: #fff !important;
+  }
+  .portal {
+    display: block !important;
+  }
+  .portal-main {
+    padding: 0 !important;
+    max-width: none !important;
+  }
+  .invoice {
+    border: 0 !important;
+    box-shadow: none !important;
+    max-width: none;
+  }
+}
