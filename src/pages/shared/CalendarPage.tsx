@@ -7,6 +7,7 @@ import { EVENT_KIND } from '../../lib/constants';
 import { formatDate, formatTime, weekday } from '../../lib/format';
 import { useLoad } from '../../lib/hooks';
 import type { CaseEvent } from '../../lib/types';
+import { tr } from '../../lib/i18n';
 
 type Viewer = 'doctor' | 'lawyer' | 'admin';
 
@@ -44,27 +45,25 @@ export function CalendarPage({ viewer }: { viewer: Viewer }) {
     <>
       <div className="page-head">
         <div>
-          <h1>المواعيد والجلسات</h1>
+          <h1>{tr('المواعيد والجلسات')}</h1>
           <p>
             {viewer === 'admin'
-              ? 'مراقبة كل المواعيد والجلسات المسجّلة على الملفات.'
+              ? tr('مراقبة كل المواعيد والجلسات المسجّلة على الملفات.')
               : viewer === 'lawyer'
-                ? 'مواعيد وجلسات الملفات المسندة إليك. تُضاف المواعيد من صفحة كل ملف.'
-                : 'مواعيد وجلسات ملفاتك كما يسجّلها المحامي أو الإدارة، مع تذكير قبل كل موعد.'}
+                ? tr('مواعيد وجلسات الملفات المسندة إليك. تُضاف المواعيد من صفحة كل ملف.')
+                : tr('مواعيد وجلسات ملفاتك كما يسجّلها المحامي أو الإدارة، مع تذكير قبل كل موعد.')}
           </p>
         </div>
       </div>
-      <div className="pills" role="group" aria-label="الفترة">
+      <div className="pills" role="group" aria-label={tr('الفترة')}>
         <button type="button" className="pill" aria-pressed={when === 'upcoming'} onClick={() => setWhen('upcoming')}>
-          القادمة ({data.filter((e) => e.at >= now).length})
-        </button>
+          {tr('القادمة ({0})', { 0: data.filter((e) => e.at >= now).length })}</button>
         <button type="button" className="pill" aria-pressed={when === 'past'} onClick={() => setWhen('past')}>
-          السابقة ({data.filter((e) => e.at < now).length})
-        </button>
+          {tr('السابقة ({0})', { 0: data.filter((e) => e.at < now).length })}</button>
       </div>
       {groups.length === 0 ? (
         <section className="card">
-          <Empty icon="calendar">لا توجد مواعيد {when === 'upcoming' ? 'قادمة' : 'سابقة'}.</Empty>
+          <Empty icon="calendar">{tr('لا توجد مواعيد {0}.', { 0: when === 'upcoming' ? tr('قادمة') : tr('سابقة') })}</Empty>
         </section>
       ) : (
         <div className="stack" style={{ gap: 14 }}>
@@ -77,7 +76,7 @@ export function CalendarPage({ viewer }: { viewer: Viewer }) {
                 {evs.map((ev) => (
                   <li key={ev.id} className="list-item" style={{ opacity: ev.cancelled ? 0.55 : 1 }}>
                     <div className="date-chip">
-                      <span>الساعة</span>
+                      <span>{tr('الساعة')}</span>
                       <strong className="latin" style={{ fontSize: 15 }}>
                         {formatTime(ev.at)}
                       </strong>
@@ -89,11 +88,11 @@ export function CalendarPage({ viewer }: { viewer: Viewer }) {
                       <p className="li-sub">
                         <span className="latin">{ev.requestRef}</span>
                         {ev.location ? ` · ${ev.location}` : ''}
-                        {viewer !== 'doctor' ? ` · أضافه ${ev.createdByName}` : ''}
+                        {viewer !== 'doctor' ? tr(' · أضافه {0}', { 0: ev.createdByName }) : ''}
                       </p>
-                      {ev.notes && <p className="li-sub">{ev.notes}</p>}
+                      {ev.notes && <p dir="auto" className="li-sub">{ev.notes}</p>}
                     </div>
-                    <Badge tone={ev.cancelled ? 'gray' : EVENT_KIND[ev.kind].tone}>{ev.cancelled ? 'ملغى' : EVENT_KIND[ev.kind].label}</Badge>
+                    <Badge tone={ev.cancelled ? 'gray' : EVENT_KIND[ev.kind].tone}>{ev.cancelled ? tr('ملغى') : EVENT_KIND[ev.kind].label}</Badge>
                   </li>
                 ))}
               </ul>

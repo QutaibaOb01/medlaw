@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react';
+import { lazy, useEffect, type ComponentType, type ReactNode } from 'react';
 import { BrowserRouter, HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { routerMode } from './config';
 import { PageLoading, ToastProvider } from './components/ui';
@@ -24,33 +24,38 @@ import {
   ServicesPage,
 } from './pages/site/PublicPages';
 import { ArticlePage, KnowledgeListPage } from './pages/site/KnowledgePages';
-import { DoctorDashboard } from './pages/doctor/DoctorDashboard';
-import { MembershipPage } from './pages/doctor/MembershipPage';
-import { NewRequestPage } from './pages/doctor/NewRequestPage';
-import { MyRequestsPage } from './pages/doctor/MyRequestsPage';
-import { NotificationsPage } from './pages/doctor/NotificationsPage';
-import { ProfilePage } from './pages/doctor/ProfilePage';
-import { SupportPage } from './pages/doctor/SupportPage';
-import { RequestDetailPage } from './pages/shared/RequestDetailPage';
-import { CalendarPage } from './pages/shared/CalendarPage';
-import { InvoicePage } from './pages/shared/InvoicePage';
-import { LawyerDashboard } from './pages/lawyer/LawyerDashboard';
-import { LawyerFilesPage } from './pages/lawyer/LawyerFilesPage';
-import { LawyerTimePage } from './pages/lawyer/LawyerTimePage';
-import { LawyerProfilePage } from './pages/lawyer/LawyerProfilePage';
-import { AdminOverview } from './pages/admin/AdminOverview';
-import { MembersPage } from './pages/admin/MembersPage';
-import { MemberDetailPage } from './pages/admin/MemberDetailPage';
-import { AdminRequestsPage } from './pages/admin/AdminRequestsPage';
-import { PaymentsPage } from './pages/admin/PaymentsPage';
-import { PackagesPage } from './pages/admin/PackagesPage';
-import { CouponsPage } from './pages/admin/CouponsPage';
-import { LawyersPage } from './pages/admin/LawyersPage';
-import { KnowledgeAdminPage } from './pages/admin/KnowledgeAdminPage';
-import { MessagesPage } from './pages/admin/MessagesPage';
-import { ReportsPage } from './pages/admin/ReportsPage';
-import { AuditPage } from './pages/admin/AuditPage';
-import { SettingsPage } from './pages/admin/SettingsPage';
+/** Portal pages are loaded on demand, so visitors of the public website don't download them. */
+function lazyNamed<M, K extends keyof M>(load: () => Promise<M>, key: K): M[K] {
+  return lazy(async () => ({ default: (await load())[key] as unknown as ComponentType })) as unknown as M[K];
+}
+
+const DoctorDashboard = lazyNamed(() => import('./pages/doctor/DoctorDashboard'), 'DoctorDashboard');
+const MembershipPage = lazyNamed(() => import('./pages/doctor/MembershipPage'), 'MembershipPage');
+const NewRequestPage = lazyNamed(() => import('./pages/doctor/NewRequestPage'), 'NewRequestPage');
+const MyRequestsPage = lazyNamed(() => import('./pages/doctor/MyRequestsPage'), 'MyRequestsPage');
+const NotificationsPage = lazyNamed(() => import('./pages/doctor/NotificationsPage'), 'NotificationsPage');
+const ProfilePage = lazyNamed(() => import('./pages/doctor/ProfilePage'), 'ProfilePage');
+const SupportPage = lazyNamed(() => import('./pages/doctor/SupportPage'), 'SupportPage');
+const RequestDetailPage = lazyNamed(() => import('./pages/shared/RequestDetailPage'), 'RequestDetailPage');
+const CalendarPage = lazyNamed(() => import('./pages/shared/CalendarPage'), 'CalendarPage');
+const InvoicePage = lazyNamed(() => import('./pages/shared/InvoicePage'), 'InvoicePage');
+const LawyerDashboard = lazyNamed(() => import('./pages/lawyer/LawyerDashboard'), 'LawyerDashboard');
+const LawyerFilesPage = lazyNamed(() => import('./pages/lawyer/LawyerFilesPage'), 'LawyerFilesPage');
+const LawyerTimePage = lazyNamed(() => import('./pages/lawyer/LawyerTimePage'), 'LawyerTimePage');
+const LawyerProfilePage = lazyNamed(() => import('./pages/lawyer/LawyerProfilePage'), 'LawyerProfilePage');
+const AdminOverview = lazyNamed(() => import('./pages/admin/AdminOverview'), 'AdminOverview');
+const MembersPage = lazyNamed(() => import('./pages/admin/MembersPage'), 'MembersPage');
+const MemberDetailPage = lazyNamed(() => import('./pages/admin/MemberDetailPage'), 'MemberDetailPage');
+const AdminRequestsPage = lazyNamed(() => import('./pages/admin/AdminRequestsPage'), 'AdminRequestsPage');
+const PaymentsPage = lazyNamed(() => import('./pages/admin/PaymentsPage'), 'PaymentsPage');
+const PackagesPage = lazyNamed(() => import('./pages/admin/PackagesPage'), 'PackagesPage');
+const CouponsPage = lazyNamed(() => import('./pages/admin/CouponsPage'), 'CouponsPage');
+const LawyersPage = lazyNamed(() => import('./pages/admin/LawyersPage'), 'LawyersPage');
+const KnowledgeAdminPage = lazyNamed(() => import('./pages/admin/KnowledgeAdminPage'), 'KnowledgeAdminPage');
+const MessagesPage = lazyNamed(() => import('./pages/admin/MessagesPage'), 'MessagesPage');
+const ReportsPage = lazyNamed(() => import('./pages/admin/ReportsPage'), 'ReportsPage');
+const AuditPage = lazyNamed(() => import('./pages/admin/AuditPage'), 'AuditPage');
+const SettingsPage = lazyNamed(() => import('./pages/admin/SettingsPage'), 'SettingsPage');
 
 function ScrollToTop() {
   const { pathname } = useLocation();

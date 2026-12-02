@@ -1,7 +1,8 @@
 import { DEFAULT_PACKAGES, DEFAULT_SETTINGS } from '../defaults';
 import type { DocData } from './types';
+import { localStamp } from '../format';
 
-export const SEED_VERSION = 2;
+export const SEED_VERSION = 4;
 
 export interface DemoStore {
   version: number;
@@ -144,6 +145,13 @@ export function buildSeed(): DemoStore {
         id === 'basic'
           ? ['استشارة أولية حول الشكوى']
           : ['التمثيل أمام لجان الشكاوى المهنية', 'مرحلة التحقيق الأولي'],
+      en: {
+        ...rest.en!,
+        coveredStages:
+          id === 'basic'
+            ? ['Initial consultation on the complaint']
+            : ['Representation before professional complaint committees', 'Initial investigation stage'],
+      },
       updatedAt: ago(30),
     };
   }
@@ -451,7 +459,8 @@ export function buildSeed(): DemoStore {
   const sub: Record<string, Record<string, DocData>> = {
     'requests/req-def-1/updates': {
       u1: note({
-        text: 'تم فحص تعارض المصالح ولا يوجد تعارض. يمكنك الآن رفع نسخة من الإشعار وأي مستندات ذات صلة.',
+        text: 'تم فحص تعارض المصالح ولا يوجد تعارض. يمكنك الآن رفع المستندات التفصيلية للملف.',
+        tpl: { k: 'تم فحص تعارض المصالح ولا يوجد تعارض. يمكنك الآن رفع المستندات التفصيلية للملف.' },
         statusFrom: 'conflict_review',
         statusTo: 'legal_evaluation',
         createdAt: ago(3),
@@ -461,7 +470,13 @@ export function buildSeed(): DemoStore {
         visibility: 'internal',
         createdAt: ago(2, 6),
       }),
-      u3: note({ text: 'تم تكليف أ. رامي خليل بالملف.', statusFrom: 'legal_evaluation', statusTo: 'lawyer_assigned', createdAt: ago(2) }),
+      u3: note({
+        text: 'تم تحديث حالة الملف إلى: تم تعيين المحامي',
+        tpl: { k: 'تم تحديث حالة الملف إلى: {status}{reason}', p: { status: 'تم تعيين المحامي', reason: '' } },
+        statusFrom: 'legal_evaluation',
+        statusTo: 'lawyer_assigned',
+        createdAt: ago(2),
+      }),
       u4: note({
         text: 'مرحباً د. ليان، سأتابع ملفك. حدّدنا موعداً لتوقيع الوكالة، ويرجى إحضار نسخة الإشعار الأصلية.',
         authorRole: 'lawyer',
@@ -585,18 +600,39 @@ export function buildSeed(): DemoStore {
 
   const articles: Record<string, DocData> = {
     a1: article({
+      en: {
+        title: 'Handling medical complaints: the first steps',
+        summary: 'What to do when you receive a complaint, and how to protect your rights and records from the start.',
+        body: 'Sample content for the demo version.\n\n1. Read the notice carefully and record the date you received it and any deadline.\n2. Do not reply in writing before consulting a specialised lawyer.\n3. Keep a complete, unaltered copy of the medical record.\n4. Notify your insurer or the insurance fund, if any.\n5. Open a defense request from your account so we can start the conflict-of-interest check.',
+        source: '[The legal source is specified on publication]',
+        author: 'MedLaw legal team',
+      },
       title: 'دليل التعامل مع الشكاوى الطبية: الخطوات الأولى',
       category: 'الشكاوى الطبية',
       summary: 'ما الذي تفعله عند استلام شكوى، وكيف تحفظ حقوقك ووثائقك من اللحظة الأولى.',
       body: 'محتوى توضيحي للنسخة التجريبية.\n\n1. اقرأ الإشعار بعناية وسجّل تاريخ استلامه وأي موعد نهائي.\n2. لا ترد كتابياً قبل استشارة محامٍ مختص.\n3. احتفظ بنسخة كاملة من الملف الطبي دون أي تعديل.\n4. أخطر جهة التأمين أو الصندوق إن وجد.\n5. افتح طلب دفاع من حسابك لنبدأ فحص تعارض المصالح.',
     }),
     a2: article({
+      en: {
+        title: 'Summoned by an investigating authority? Here is what to do',
+        summary: 'Practical steps before you attend, and what to watch out for.',
+        body: 'Sample content for the demo version.\n\nAttend on the date in the summons, contact a lawyer before attending, and never hand over original documents without keeping copies.',
+        source: '[The legal source is specified on publication]',
+        author: 'MedLaw legal team',
+      },
       title: 'استلمت استدعاءً من جهة تحقيق؟ هذا ما يجب فعله',
       category: 'الاستدعاءات والتحقيقات',
       summary: 'خطوات عملية قبل الحضور، وما يجب الانتباه إليه.',
       body: 'محتوى توضيحي للنسخة التجريبية.\n\nالتزم بالموعد المحدد في الاستدعاء، وتواصل مع محامٍ قبل الحضور، ولا تقدّم مستندات أصلية دون الاحتفاظ بنسخ.',
     }),
     a3: article({
+      en: {
+        title: 'Informed consent: what to document in the medical record',
+        summary: 'The elements of valid consent and how it protects you against a later claim.',
+        body: 'Sample content for the demo version — for members.\n\nDocument the explanation of the procedure, the alternatives and the possible risks, the patient’s signature and date, and any questions the patient asked.',
+        source: '[The legal source is specified on publication]',
+        author: 'MedLaw legal team',
+      },
       title: 'الموافقة المستنيرة: ما الذي يجب توثيقه في الملف الطبي',
       category: 'الموافقة المستنيرة',
       summary: 'عناصر الموافقة السليمة وكيف تحميك عند أي ادعاء لاحق.',
@@ -624,7 +660,7 @@ export function buildSeed(): DemoStore {
       name: doctor.fullName,
       email: doctor.email,
       phone: doctor.phone,
-      subject: 'تعديل رقم الترخيص',
+      subject: 'الحساب والتسجيل',
       message: 'أدخلت رقم الترخيص بشكل خاطئ عند التسجيل، كيف أعدّله؟',
       status: 'replied',
       reply: 'تم تعديل الرقم من قبل الإدارة بعد مطابقته مع الترخيص.',
@@ -636,16 +672,21 @@ export function buildSeed(): DemoStore {
   const notifications: Record<string, DocData> = {
     n1: {
       uid: 'demo-doctor',
-      title: 'موعد جديد على ملف الدفاع',
+      title: `اجتماع جديد على ملف DEF-${year}-K7Q2M`,
       body: 'توقيع الوكالة واتفاقية التمثيل',
+      tpl: {
+        t: { k: '{kind} جديد على ملف {ref}', p: { kind: 'اجتماع', ref: `DEF-${year}-K7Q2M` } },
+        b: { k: '{title} — {at}{place}', p: { title: 'توقيع الوكالة واتفاقية التمثيل', at: `@dt:${inDays(2, 11)}`, place: ' — مكتب المحامي — عمّان' } },
+      },
       link: '/doctor/requests/req-def-1',
       read: false,
       createdAt: ago(1),
     },
     n2: {
       uid: 'demo-doctor',
-      title: 'تم الرد على استشارتك',
-      body: `استشارة CNS-${year}-P4H8T`,
+      title: `تحديث على ملف CNS-${year}-P4H8T`,
+      body: 'تم الرد',
+      tpl: { t: { k: 'تحديث على ملف {ref}', p: { ref: `CNS-${year}-P4H8T` } }, b: { k: 'تم الرد' } },
       link: '/doctor/requests/req-cns-1',
       read: false,
       createdAt: ago(1, 2),
@@ -654,6 +695,10 @@ export function buildSeed(): DemoStore {
       uid: 'demo-doctor',
       title: 'رخصة مزاولة المهنة تنتهي قريباً',
       body: 'حدّث بيانات الترخيص من ملفك المهني.',
+      tpl: {
+        t: { k: '{label} تنتهي قريباً', p: { label: 'رخصة مزاولة المهنة' } },
+        b: { k: 'تاريخ الانتهاء المسجّل: {date}. حدّث بياناتك من ملفك المهني.', p: { date: `@d:${iso(inDays(45))}` } },
+      },
       link: '/doctor/profile',
       read: true,
       createdAt: ago(3),
@@ -661,6 +706,7 @@ export function buildSeed(): DemoStore {
     n4: {
       uid: 'demo-lawyer',
       title: 'تم إسناد ملف جديد إليك',
+      tpl: { t: { k: 'تم إسناد ملف جديد إليك' } },
       body: `CNS-${year}-M2R8A — توثيق رفض المريض لإجراء علاجي`,
       link: '/lawyer/files/req-cns-2',
       read: false,
@@ -670,11 +716,11 @@ export function buildSeed(): DemoStore {
 
   const audit = (o: DocData) => ({ details: '', ...o });
   const auditLogs: Record<string, DocData> = {
-    a1: audit({ actorId: 'demo-lawyer', actorName: 'أ. رامي خليل', actorRole: 'lawyer', action: 'event.created', targetType: 'request', targetId: 'req-def-1', details: 'توقيع الوكالة', createdAt: ago(1) }),
-    a2: audit({ actorId: 'demo-admin', actorName: 'إدارة MedLaw', actorRole: 'admin', action: 'request.updated', targetType: 'request', targetId: 'req-def-1', details: 'lawyer: أ. رامي خليل', createdAt: ago(2) }),
-    a3: audit({ actorId: 'demo-admin', actorName: 'إدارة MedLaw', actorRole: 'admin', action: 'request.conflict_cleared', targetType: 'request', targetId: 'req-def-1', createdAt: ago(3) }),
-    a4: audit({ actorId: 'demo-doctor', actorName: doctor.fullName, actorRole: 'doctor', action: 'request.created', targetType: 'request', targetId: 'req-def-1', createdAt: ago(4) }),
-    a5: audit({ actorId: 'demo-pending', actorName: 'د. هبة منصور', actorRole: 'doctor', action: 'payment.submitted', targetType: 'payment', targetId: 'pay-4', details: 'BASIC — سنوي', createdAt: ago(1, 4) }),
+    a1: audit({ actorId: 'demo-lawyer', actorName: 'أ. رامي خليل', actorRole: 'lawyer', action: 'event.created', targetType: 'request', targetId: 'req-def-1', details: `DEF-${year}-K7Q2M: توقيع الوكالة واتفاقية التمثيل @ ${localStamp(inDays(2, 11))}`, createdAt: ago(1) }),
+    a2: audit({ actorId: 'demo-admin', actorName: 'إدارة MedLaw', actorRole: 'admin', action: 'request.updated', targetType: 'request', targetId: 'req-def-1', details: `DEF-${year}-K7Q2M — lawyer: أ. رامي خليل`, createdAt: ago(2) }),
+    a3: audit({ actorId: 'demo-admin', actorName: 'إدارة MedLaw', actorRole: 'admin', action: 'request.conflict_cleared', targetType: 'request', targetId: 'req-def-1', details: `DEF-${year}-K7Q2M`, createdAt: ago(3) }),
+    a4: audit({ actorId: 'demo-doctor', actorName: doctor.fullName, actorRole: 'doctor', action: 'request.created', targetType: 'request', targetId: 'req-def-1', details: `DEF-${year}-K7Q2M`, createdAt: ago(4) }),
+    a5: audit({ actorId: 'demo-pending', actorName: 'د. هبة منصور', actorRole: 'doctor', action: 'payment.submitted', targetType: 'payment', targetId: 'pay-4', details: 'BASIC — annual — paypal', createdAt: ago(1, 4) }),
   };
 
   const { id: _settingsId, ...settings } = DEFAULT_SETTINGS;

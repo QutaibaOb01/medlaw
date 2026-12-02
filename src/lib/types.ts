@@ -1,3 +1,5 @@
+import type { StoredText } from './stored';
+
 export type Role = 'doctor' | 'lawyer' | 'admin';
 export type AccountStatus = 'pending' | 'active' | 'rejected' | 'suspended';
 export type PracticeType = 'hospital' | 'clinic' | 'medical_center' | 'independent';
@@ -54,10 +56,18 @@ export interface Package {
   coveredStages: string[];
   /** Membership durations offered for this package (§10: تحديد مدة العضوية). */
   cycles: BillingCycle[];
+  /** English texts for the bilingual interface (Arabic is the main copy). */
+  en?: PackageTextsEn;
   highlighted: boolean;
   active: boolean;
   order: number;
   updatedAt: Millis;
+}
+
+export interface PackageTextsEn {
+  tagline: string;
+  features: string[];
+  coveredStages: string[];
 }
 
 export type MembershipStatus = 'active' | 'expired' | 'cancelled';
@@ -219,6 +229,8 @@ export interface RequestUpdate {
   authorRole: Role;
   statusFrom?: RequestStatus;
   statusTo?: RequestStatus;
+  /** Automatic notes are stored as a template so each reader sees their own language. */
+  tpl?: StoredText;
   createdAt: Millis;
 }
 
@@ -302,6 +314,8 @@ export interface AppNotification {
   read: boolean;
   /** Set when a doctor notifies the lawyer assigned to one of their files (checked by the rules). */
   requestId?: string;
+  /** Title / body templates rendered in the reader's language (title/body keep the Arabic copy). */
+  tpl?: { t?: StoredText; b?: StoredText };
   createdAt: Millis;
 }
 
@@ -331,11 +345,22 @@ export interface Article {
   /** Downloadable template / checklist (§13). */
   attachmentUrl: string;
   attachmentName: string;
+  /** Optional English version of the article. */
+  en?: ArticleTextsEn;
   audience: ArticleAudience;
   published: boolean;
   authorName: string;
   createdAt: Millis;
   updatedAt: Millis;
+}
+
+export interface ArticleTextsEn {
+  title: string;
+  summary: string;
+  body: string;
+  source: string;
+  /** Author / reviewer as shown in the English interface. */
+  author?: string;
 }
 
 export type MessageKind = 'contact' | 'support';
@@ -376,6 +401,16 @@ export interface FaqItem {
   a: string;
 }
 
+export interface SiteTextsEn {
+  companyName: string;
+  address: string;
+  bankTransferInfo: string;
+  privacyPolicy: string;
+  terms: string;
+  legal: LegalTexts;
+  faq: FaqItem[];
+}
+
 export interface SiteSettings {
   id: string;
   companyName: string;
@@ -394,5 +429,7 @@ export interface SiteSettings {
   legal: LegalTexts;
   /** FAQ answers contain legal statements, so they are editable too (§22-10). */
   faq: FaqItem[];
+  /** English versions of every editable text, for the English interface. */
+  en: SiteTextsEn;
   updatedAt: Millis;
 }

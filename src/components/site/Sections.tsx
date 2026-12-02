@@ -9,6 +9,8 @@ import { useLoad } from '../../lib/hooks';
 import { useSettings } from '../../lib/settings';
 import type { BillingCycle, Package } from '../../lib/types';
 import { Icon, type IconName } from '../Icon';
+import { tr } from '../../lib/i18n';
+import { articleTexts, packageTexts } from '../../lib/localize';
 
 /** Where "subscribe" / "ask for a consultation" should lead, depending on who is looking. */
 export function useCtaLinks() {
@@ -50,21 +52,20 @@ export function SectionHead({ eyebrow, title, lead, center }: { eyebrow: string;
 
 /* ---------------- Services ---------------- */
 
-export const DEFENSE_CASES = ['شكوى مرتبطة بممارسة المهنة', 'بلاغ أو ادعاء بخطأ طبي', 'استدعاء من جهة تحقيق أو رسمية', 'دعوى جزائية أمام المحاكم النظامية'];
+export const DEFENSE_CASES = [tr('شكوى مرتبطة بممارسة المهنة'), tr('بلاغ أو ادعاء بخطأ طبي'), tr('استدعاء من جهة تحقيق أو رسمية'), tr('دعوى جزائية أمام المحاكم النظامية')];
 
 export function ServicesBento() {
   const links = useCtaLinks();
   return (
     <div className="bento">
       <article className="bento-feature" id="defense">
-        <img src={heroPhoto} alt="مطرقة قاضٍ وسماعة طبيب على خلفية زرقاء" />
+        <img src={heroPhoto} alt={tr('مطرقة قاضٍ وسماعة طبيب على خلفية زرقاء')} />
         <div className="inner">
           <div className="stack" style={{ gap: 14 }}>
-            <p style={{ color: 'var(--teal-light)', fontWeight: 600, fontSize: 14 }}>الخدمة الأساسية</p>
-            <h3 style={{ fontSize: 30, lineHeight: 1.35 }}>الدفاع القانوني</h3>
+            <p style={{ color: 'var(--teal-light)', fontWeight: 600, fontSize: 14 }}>{tr('الخدمة الأساسية')}</p>
+            <h3 style={{ fontSize: 30, lineHeight: 1.35 }}>{tr('الدفاع القانوني')}</h3>
             <p style={{ color: 'var(--on-dark)', fontSize: 17, lineHeight: 1.8, maxWidth: 540 }}>
-              عند تلقيك شكوى أو استدعاء أو مواجهتك مساءلة جزائية مرتبطة بممارستك، نفتح لك ملفاً ونكلّف محامياً مختصاً بعد قبول الطلب.
-            </p>
+              {tr('عند تلقيك شكوى أو استدعاء أو مواجهتك مساءلة جزائية مرتبطة بممارستك، نفتح لك ملفاً ونكلّف محامياً مختصاً بعد قبول الطلب.')}</p>
           </div>
           <ul className="check-list" style={{ color: '#E3EAF3' }}>
             {DEFENSE_CASES.map((t) => (
@@ -75,8 +76,7 @@ export function ServicesBento() {
             ))}
           </ul>
           <Link to={links.request('defense')} className="btn btn-bright" style={{ alignSelf: 'flex-start', minHeight: 52 }}>
-            اطلب دفاعاً قانونياً
-          </Link>
+            {tr('اطلب دفاعاً قانونياً')}</Link>
         </div>
       </article>
       <div className="bento-side">
@@ -84,27 +84,27 @@ export function ServicesBento() {
           <span className="tile-icon">
             <Icon name="chat" size={24} />
           </span>
-          <h3 style={{ fontSize: 21 }}>الاستشارات القانونية</h3>
-          <p className="text-2">حدّد المجال القانوني ودرجة الاستعجال، واحصل على رد محامٍ مختص كتابياً أو عبر جلسة مرئية حسب باقتك.</p>
+          <h3 style={{ fontSize: 21 }}>{tr('الاستشارات القانونية')}</h3>
+          <p className="text-2">{tr('حدّد المجال القانوني ودرجة الاستعجال، واحصل على رد محامٍ مختص كتابياً أو عبر جلسة مرئية حسب باقتك.')}</p>
           <Link to="/consultations" className="link-arrow" style={{ alignSelf: 'flex-start' }}>
-            تعرّف على الاستشارات <Icon name="arrowLeft" size={18} />
+            {tr('تعرّف على الاستشارات ')}<Icon name="arrowLeft" size={18} />
           </Link>
         </article>
         <article className="bento-tile tint">
           <span className="tile-icon">
             <Icon name="fileText" size={24} />
           </span>
-          <h3 style={{ fontSize: 20 }}>مراجعة المستندات</h3>
-          <p className="text-2 small">عقود العمل والشراكة، ونماذج الموافقة المستنيرة وسياسات العيادة — مع حفظ النسخة الأصلية والمعدّلة.</p>
+          <h3 style={{ fontSize: 20 }}>{tr('مراجعة المستندات')}</h3>
+          <p className="text-2 small">{tr('عقود العمل والشراكة، ونماذج الموافقة المستنيرة وسياسات العيادة — مع حفظ النسخة الأصلية والمعدّلة.')}</p>
         </article>
         <article className="bento-tile">
           <span className="tile-icon">
             <Icon name="book" size={24} />
           </span>
-          <h3 style={{ fontSize: 20 }}>مركز المعرفة</h3>
-          <p className="text-2 small">أدلة ومقالات ونماذج وقوائم تحقق قابلة للتحميل.</p>
+          <h3 style={{ fontSize: 20 }}>{tr('مركز المعرفة')}</h3>
+          <p className="text-2 small">{tr('أدلة ومقالات ونماذج وقوائم تحقق قابلة للتحميل.')}</p>
           <Link to="/knowledge" className="link-arrow small" style={{ alignSelf: 'flex-start' }}>
-            تصفّح <Icon name="arrowLeft" size={16} />
+            {tr('تصفّح ')}<Icon name="arrowLeft" size={16} />
           </Link>
         </article>
       </div>
@@ -115,10 +115,10 @@ export function ServicesBento() {
 /* ---------------- How it works ---------------- */
 
 export const STEPS: Array<[string, string]> = [
-  ['أنشئ حسابك', 'سجّل بياناتك المهنية ورقم مزاولة المهنة، وأكّد رقم هاتفك برمز تحقق.'],
-  ['اختر باقتك', 'ادفع إلكترونياً أو عبر CliQ أو التحويل البنكي، وتُفعَّل عضويتك بعد مراجعة بياناتك.'],
-  ['قدّم طلبك', 'استشارة أو مراجعة مستند أو طلب دفاع، بعد فحص تعارض المصالح.'],
-  ['تابع ملفك', 'حالة الملف والمواعيد وتحديثات المحامي، كلها في حسابك مع تنبيهات فورية.'],
+  [tr('أنشئ حسابك'), tr('سجّل بياناتك المهنية ورقم مزاولة المهنة، وأكّد رقم هاتفك برمز تحقق.')],
+  [tr('اختر باقتك'), tr('ادفع إلكترونياً أو عبر CliQ أو التحويل البنكي، وتُفعَّل عضويتك بعد مراجعة بياناتك.')],
+  [tr('قدّم طلبك'), tr('استشارة أو مراجعة مستند أو طلب دفاع، بعد فحص تعارض المصالح.')],
+  [tr('تابع ملفك'), tr('حالة الملف والمواعيد وتحديثات المحامي، كلها في حسابك مع تنبيهات فورية.')],
 ];
 
 export function StepsList() {
@@ -149,33 +149,33 @@ export function PackagesGrid({ showStages = false }: { showStages?: boolean }) {
   return (
     <div className="stack" style={{ gap: 28 }}>
       <div className="center-row">
-        <div className="segmented" role="group" aria-label="مدة الاشتراك">
+        <div className="segmented" role="group" aria-label={tr('مدة الاشتراك')}>
           <button type="button" aria-pressed={cycle === 'monthly'} onClick={() => setCycle('monthly')}>
-            شهري
-          </button>
+            {tr('شهري')}</button>
           <button type="button" aria-pressed={cycle === 'annual'} onClick={() => setCycle('annual')}>
-            سنوي
-          </button>
+            {tr('سنوي')}</button>
         </div>
       </div>
       <div className="pricing">
-        {list.map((pkg) => (
+        {list.map((pkg) => {
+          const txt = packageTexts(pkg);
+          return (
           <article key={pkg.id} className={`price-card ${pkg.highlighted ? 'featured' : ''}`}>
             <div>
               <div className="row row-between">
                 <h3 className="latin" style={{ fontSize: 18, letterSpacing: '0.06em' }}>
                   {pkg.code}
                 </h3>
-                {pkg.highlighted && <span className="badge badge-teal">موصى بها</span>}
+                {pkg.highlighted && <span className="badge badge-teal">{tr('موصى بها')}</span>}
               </div>
-              <p className="muted small">{pkg.tagline}</p>
+              <p className="muted small">{txt.tagline}</p>
             </div>
             <p className="price">
               <strong>{cycle === 'monthly' ? pkg.monthlyPrice : pkg.annualPrice}</strong>
-              <span className="text-2">دينار / {cycle === 'monthly' ? 'شهرياً' : 'سنوياً'}</span>
+              <span className="text-2">{tr('دينار / {0}', { 0: cycle === 'monthly' ? tr('شهرياً') : tr('سنوياً') })}</span>
             </p>
             <ul className="feature-list">
-              {pkg.features.map((f) => (
+              {txt.features.map((f) => (
                 <li key={f}>
                   <span className="tick">
                     <Icon name="check" size={14} strokeWidth={3} />
@@ -184,21 +184,22 @@ export function PackagesGrid({ showStages = false }: { showStages?: boolean }) {
                 </li>
               ))}
             </ul>
-            {showStages && pkg.coveredStages.length > 0 && (
+            {showStages && txt.coveredStages.length > 0 && (
               <div className="stages">
-                <p className="xsmall bold">مراحل التقاضي المشمولة</p>
+                <p className="xsmall bold">{tr('مراحل التقاضي المشمولة')}</p>
                 <ul>
-                  {pkg.coveredStages.map((s) => (
+                  {txt.coveredStages.map((s) => (
                     <li key={s}>{s}</li>
                   ))}
                 </ul>
               </div>
             )}
             <Link to={links.subscribe(pkg, cycle)} className={`btn btn-block ${pkg.highlighted ? 'btn-primary' : 'btn-outline'}`} style={{ minHeight: 52 }}>
-              اشترك في {pkg.code}
+              {tr('اشترك في {0}', { 0: pkg.code })}
             </Link>
           </article>
-        ))}
+          );
+        })}
       </div>
       <p className="muted small" style={{ textAlign: 'center' }}>
         {settings.legal.packagesNote}
@@ -216,14 +217,13 @@ export function UrgentStrip() {
         <Icon name="alert" size={26} />
       </span>
       <div className="grow" style={{ flex: '1 1 420px' }}>
-        <h3 style={{ fontSize: 19 }}>طلب مساعدة قانونية عاجلة</h3>
+        <h3 style={{ fontSize: 19 }}>{tr('طلب مساعدة قانونية عاجلة')}</h3>
         <p className="text-2" style={{ fontSize: 15 }}>
-          بلاغ أولي سريع من حسابك ليتواصل معك الفريق القانوني. {settings.legal.urgentDisclaimer}
+          {tr('بلاغ أولي سريع من حسابك ليتواصل معك الفريق القانوني. {0}', { 0: settings.legal.urgentDisclaimer })}
         </p>
       </div>
       <Link to={links.request('urgent')} className="btn btn-danger" style={{ minHeight: 52 }}>
-        إرسال بلاغ عاجل
-      </Link>
+        {tr('إرسال بلاغ عاجل')}</Link>
     </div>
   );
 }
@@ -231,12 +231,12 @@ export function UrgentStrip() {
 /* ---------------- Benefits ---------------- */
 
 export const BENEFITS: Array<[IconName, string, string]> = [
-  ['folder', 'الملف القانوني الموحّد', 'استشاراتك ومستنداتك وقضاياك وسجل التواصل والمواعيد في مكان واحد.'],
-  ['bell', 'التنبيه المبكر', 'قبل انتهاء العضوية أو الترخيص أو التأمين، وعند الجلسات والمستندات الناقصة.'],
-  ['clock', 'سجل إجراءات موثّق', 'كل إجراء على ملفك مؤرّخ ومسجّل باسم من قام به، ولا يمكن تعديله.'],
-  ['chart', 'رصيد خدمات واضح', 'عدد الاستشارات والمراجعات المستخدمة والمتبقية أمامك دائماً.'],
-  ['userCheck', 'فحص تعارض المصالح', 'قبل مشاركة أي تفاصيل سرية أو مستندات قضية.'],
-  ['lock', 'خصوصية وأمان', 'تشفير وصلاحيات دقيقة والتزام بقانون حماية البيانات الشخصية الأردني.'],
+  ['folder', tr('الملف القانوني الموحّد'), tr('استشاراتك ومستنداتك وقضاياك وسجل التواصل والمواعيد في مكان واحد.')],
+  ['bell', tr('التنبيه المبكر'), tr('قبل انتهاء العضوية أو الترخيص أو التأمين، وعند الجلسات والمستندات الناقصة.')],
+  ['clock', tr('سجل إجراءات موثّق'), tr('كل إجراء على ملفك مؤرّخ ومسجّل باسم من قام به، ولا يمكن تعديله.')],
+  ['chart', tr('رصيد خدمات واضح'), tr('عدد الاستشارات والمراجعات المستخدمة والمتبقية أمامك دائماً.')],
+  ['userCheck', tr('فحص تعارض المصالح'), tr('قبل مشاركة أي تفاصيل سرية أو مستندات قضية.')],
+  ['lock', tr('خصوصية وأمان'), tr('تشفير وصلاحيات دقيقة والتزام بقانون حماية البيانات الشخصية الأردني.')],
 ];
 
 export function BenefitsGrid() {
@@ -260,9 +260,9 @@ export function BenefitsGrid() {
 /* ---------------- Lawyers ---------------- */
 
 export const SPECIALTY_CARDS: Array<[IconName, string, string]> = [
-  ['shield', 'المسؤولية الطبية', 'الشكاوى وادعاءات الخطأ الطبي أمام اللجان والجهات المختصة.'],
-  ['briefcase', 'القضايا الجزائية والتحقيقات', 'الاستدعاءات والمساءلة الجزائية والدعاوى أمام المحاكم النظامية.'],
-  ['fileText', 'العقود والامتثال', 'عقود العمل والشراكة والتراخيص ونماذج الموافقة المستنيرة.'],
+  ['shield', tr('المسؤولية الطبية'), tr('الشكاوى وادعاءات الخطأ الطبي أمام اللجان والجهات المختصة.')],
+  ['briefcase', tr('القضايا الجزائية والتحقيقات'), tr('الاستدعاءات والمساءلة الجزائية والدعاوى أمام المحاكم النظامية.')],
+  ['fileText', tr('العقود والامتثال'), tr('عقود العمل والشراكة والتراخيص ونماذج الموافقة المستنيرة.')],
 ];
 
 export function SpecialtyCards() {
@@ -294,20 +294,20 @@ export function LatestArticles({ limit = 3 }: { limit?: number }) {
   return (
     <>
       {items.length === 0 ? (
-        <p className="muted">{articles.loading ? 'جارٍ التحميل…' : 'تُنشر الأدلة والمقالات قريباً.'}</p>
+        <p className="muted">{articles.loading ? tr('جارٍ التحميل…') : tr('تُنشر الأدلة والمقالات قريباً.')}</p>
       ) : (
         <div className="cards-3">
           {items.map((a) => (
             <Link key={a.id} to={`/knowledge/${a.id}`} className="article-card" style={{ color: 'inherit', textDecoration: 'none' }}>
               <span className="badge badge-blue" style={{ alignSelf: 'flex-start' }}>
-                {a.category}
+                {tr(a.category)}
               </span>
-              <h3 style={{ fontSize: 19, lineHeight: 1.55 }}>{a.title}</h3>
+              <h3 style={{ fontSize: 19, lineHeight: 1.55 }}>{articleTexts(a).title}</h3>
               <p className="text-2 small" style={{ lineHeight: 1.8 }}>
-                {a.summary}
+                {articleTexts(a).summary}
               </p>
               <div className="article-meta">
-                <span className="xsmall muted">آخر مراجعة {formatDate(a.lastReviewedAt)}</span>
+                <span className="xsmall muted">{tr('آخر مراجعة {0}', { 0: formatDate(a.lastReviewedAt) })}</span>
                 <Icon name="arrowLeft" size={18} className="muted" />
               </div>
             </Link>
@@ -355,17 +355,15 @@ export function CtaBand() {
         <div className="cta-band">
           <div className="grow" style={{ flex: '1 1 420px' }}>
             <h2 style={{ fontSize: 'clamp(24px, 2.6vw, 34px)', lineHeight: 1.4 }}>
-              {Number.isFinite(from) ? `ابدأ عضويتك اليوم بـ ${from} دنانير شهرياً` : 'ابدأ عضويتك اليوم'}
+              {Number.isFinite(from) ? tr('ابدأ عضويتك اليوم بـ {0} دنانير شهرياً', { 0: from }) : tr('ابدأ عضويتك اليوم')}
             </h2>
-            <p style={{ color: '#E0F4F3', fontSize: 17 }}>وتعامل مع أي تحدٍّ قانوني في ممارستك بثقة.</p>
+            <p style={{ color: '#E0F4F3', fontSize: 17 }}>{tr('وتعامل مع أي تحدٍّ قانوني في ممارستك بثقة.')}</p>
           </div>
           <div className="row">
             <Link to={links.subscribe()} className="btn btn-white btn-lg">
-              اشترك الآن
-            </Link>
+              {tr('اشترك الآن')}</Link>
             <Link to={links.consult} className="btn btn-outline-light btn-lg">
-              اطلب استشارة
-            </Link>
+              {tr('اطلب استشارة')}</Link>
           </div>
         </div>
       </div>

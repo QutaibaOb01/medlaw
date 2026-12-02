@@ -1,3 +1,5 @@
+import { tr } from './i18n';
+
 export class AppError extends Error {
   code: string;
   constructor(code: string, message?: string) {
@@ -47,6 +49,8 @@ const MESSAGES: Record<string, string> = {
   'app/lawyer-has-login': 'لهذا المحامي حساب دخول مسبقاً.',
   'app/refund-window': 'انتهت المدة المسموحة لطلب الاسترداد وفق السياسة.',
   'app/not-assigned': 'هذا الملف غير مسند إليك.',
+  'app/conflict-uploads': 'لا تُرفع مستندات ملف الدفاع قبل اجتياز فحص تعارض المصالح.',
+  'app/request-closed': 'هذا الملف مغلق ولا يقبل مستندات جديدة.',
 };
 
 export function errorCode(e: unknown): string {
@@ -58,7 +62,7 @@ export function errorCode(e: unknown): string {
 
 export function errorMessage(e: unknown): string {
   const code = errorCode(e);
-  if (code && MESSAGES[code]) return MESSAGES[code];
+  if (code && MESSAGES[code]) return tr(MESSAGES[code]);
   if (import.meta.env.DEV) console.error(e);
-  return 'حدث خطأ غير متوقع. حاول مرة أخرى.';
+  return tr('حدث خطأ غير متوقع. حاول مرة أخرى.');
 }

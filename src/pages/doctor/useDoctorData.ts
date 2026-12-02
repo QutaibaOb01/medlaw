@@ -4,6 +4,7 @@ import { listMyEvents } from '../../lib/api/events';
 import { listMyRequests } from '../../lib/api/requests';
 import { useAuth } from '../../lib/auth';
 import { useLoad } from '../../lib/hooks';
+import { localizeSettings } from '../../lib/settings';
 
 /** Everything the doctor's pages need about the signed-in doctor, loaded in parallel. */
 export function useDoctorData() {
@@ -18,6 +19,6 @@ export function useDoctorData() {
       getSettings(),
       listMyEvents('doctor', uid),
     ]);
-    return { membership, requests, notifications, payments, settings, events };
+    return { membership, requests, notifications, payments, settings: localizeSettings(settings), events };
   }, [uid]);
 }

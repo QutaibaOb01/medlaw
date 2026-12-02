@@ -1,6 +1,7 @@
 import { backend } from '../backend';
 import { DEFAULT_PACKAGES, DEFAULT_SETTINGS } from '../defaults';
 import { currentActor, requireActor, type Actor } from '../session';
+import { arabicOf, msg, type StoredText } from '../stored';
 import type { AppNotification, AuditEntry, Package, SiteSettings, UserProfile } from '../types';
 
 const db = () => backend().db;
@@ -41,17 +42,30 @@ export function listAudit(max = 500) {
 
 /* ---------------- Notifications ---------------- */
 
-export async function notify(uid: string | null | undefined, title: string, body: string, link = '', requestId?: string) {
+/** Title/body: a template (shown in each reader's language) or text typed by a user (shown as written). */
+export type MessageText = StoredText | string;
+
+function notificationData(uid: string, title: MessageText, body: MessageText, link: string) {
+  const tpl: { t?: StoredText; b?: StoredText } = {};
+  if (typeof title !== 'string') tpl.t = title;
+  if (typeof body !== 'string') tpl.b = body;
+  return {
+    uid,
+    title: arabicOf(title),
+    body: arabicOf(body),
+    link,
+    read: false,
+    ...(tpl.t || tpl.b ? { tpl } : {}),
+    createdAt: Date.now(),
+  };
+}
+
+export async function notify(uid: string | null | undefined, title: MessageText, body: MessageText, link = '', requestId?: string) {
   if (!uid) return;
   try {
     await db().set('notifications', db().newId('notifications'), {
-      uid,
-      title,
-      body,
-      link,
-      read: false,
+      ...notificationData(uid, title, body, link),
       ...(requestId ? { requestId } : {}),
-      createdAt: Date.now(),
     });
   } catch (e) {
     console.warn('Notification write failed', e);
@@ -62,11 +76,11 @@ export async function notify(uid: string | null | undefined, title: string, body
  * Creates a notification once (deterministic id). Used for early-warning reminders (§14-ب)
  * that are generated when the member opens the dashboard — no server job needed.
  */
-export async function notifyOnce(id: string, uid: string, title: string, body: string, link = '') {
+export async function notifyOnce(id: string, uid: string, title: MessageText, body: MessageText, link = '') {
   try {
     const existing = await db().get<AppNotification>('notifications', id);
     if (existing) return false;
-    await db().set('notifications', id, { uid, title, body, link, read: false, createdAt: Date.now() });
+    await db().set('notifications', id, notificationData(uid, title, body, link));
     return true;
   } catch (e) {
     console.warn('Reminder write failed', e);
@@ -102,10 +116,10 @@ const homeLink = (role: UserProfile['role']) => (role === 'admin' ? '/admin' : r
 export async function setUserStatus(user: UserProfile, status: UserProfile['status'], note = '') {
   requireActor();
   await db().update('users', user.uid, { status, reviewNote: note, updatedAt: Date.now() });
-  const messages: Record<string, [string, string]> = {
-    active: ['تم اعتماد حسابك', 'تمت مراجعة بياناتك واعتماد حسابك في MedLaw.'],
-    rejected: ['تعذّر اعتماد حسابك', note || 'يرجى التواصل مع الإدارة لمعرفة التفاصيل.'],
-    suspended: ['تم إيقاف حسابك مؤقتاً', note || 'يرجى التواصل مع الإدارة.'],
+  const messages: Record<string, [MessageText, MessageText]> = {
+    active: [msg('تم اعتماد حسابك'), msg('تمت مراجعة بياناتك واعتماد حسابك في MedLaw.')],
+    rejected: [msg('تعذّر اعتماد حسابك'), note || msg('يرجى التواصل مع الإدارة لمعرفة التفاصيل.')],
+    suspended: [msg('تم إيقاف حسابك مؤقتاً'), note || msg('يرجى التواصل مع الإدارة.')],
   };
   if (messages[status]) await notify(user.uid, messages[status][0], messages[status][1], homeLink(user.role));
   await logAction(`user.${status}`, 'user', user.uid, note || user.fullName);
@@ -185,7 +199,14 @@ export async function seedDefaultPackages() {
 
 export function mergeSettings(s: Partial<SiteSettings> | null): SiteSettings {
   if (!s) return DEFAULT_SETTINGS;
-  return { ...DEFAULT_SETTINGS, ...s, legal: { ...DEFAULT_SETTINGS.legal, ...(s.legal ?? {}) } };
+  const en = { ...DEFAULT_SETTINGS.en, ...(s.en ?? {}) };
+  return {
+    ...DEFAULT_SETTINGS,
+    ...s,
+    legal: { ...DEFAULT_SETTINGS.legal, ...(s.legal ?? {}) },
+    faq: s.faq ?? DEFAULT_SETTINGS.faq,
+    en: { ...en, legal: { ...DEFAULT_SETTINGS.en.legal, ...(s.en?.legal ?? {}) }, faq: s.en?.faq ?? DEFAULT_SETTINGS.en.faq },
+  };
 }
 
 export async function getSettings(): Promise<SiteSettings> {

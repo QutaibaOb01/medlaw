@@ -7,6 +7,7 @@ import { BILLING_CYCLE } from '../../lib/constants';
 import { formatDate, todayIso } from '../../lib/format';
 import { useAction, useLoad } from '../../lib/hooks';
 import type { BillingCycle, Coupon, Package } from '../../lib/types';
+import { tr } from '../../lib/i18n';
 
 const EMPTY: Coupon = {
   id: '',
@@ -26,11 +27,11 @@ const EMPTY: Coupon = {
 
 function couponState(c: Coupon) {
   const today = todayIso();
-  if (!c.active) return ['موقوف', 'gray'] as const;
-  if (c.validUntil && today > c.validUntil) return ['منتهٍ', 'gray'] as const;
-  if (c.validFrom && today < c.validFrom) return ['لم يبدأ', 'blue'] as const;
-  if (c.maxUses > 0 && c.usedCount >= c.maxUses) return ['مستنفد', 'amber'] as const;
-  return ['فعّال', 'green'] as const;
+  if (!c.active) return [tr('موقوف'), 'gray'] as const;
+  if (c.validUntil && today > c.validUntil) return [tr('منتهٍ'), 'gray'] as const;
+  if (c.validFrom && today < c.validFrom) return [tr('لم يبدأ'), 'blue'] as const;
+  if (c.maxUses > 0 && c.usedCount >= c.maxUses) return [tr('مستنفد'), 'amber'] as const;
+  return [tr('فعّال'), 'green'] as const;
 }
 
 function CouponEditor({ initial, packages, onSaved, onCancel }: { initial: Coupon; packages: Package[]; onSaved: () => void; onCancel: () => void }) {
@@ -43,12 +44,12 @@ function CouponEditor({ initial, packages, onSaved, onCancel }: { initial: Coupo
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!/^[A-Z0-9_-]{3,24}$/i.test(c.code.trim())) return action.setError('الكود من 3 إلى 24 حرفاً لاتينياً أو رقماً.');
-    if (!(c.percentOff > 0 && c.percentOff <= 100)) return action.setError('نسبة الخصم بين 1 و100.');
-    if (c.validFrom && c.validUntil && c.validFrom > c.validUntil) return action.setError('تاريخ البداية بعد تاريخ الانتهاء.');
+    if (!/^[A-Z0-9_-]{3,24}$/i.test(c.code.trim())) return action.setError(tr('الكود من 3 إلى 24 حرفاً لاتينياً أو رقماً.'));
+    if (!(c.percentOff > 0 && c.percentOff <= 100)) return action.setError(tr('نسبة الخصم بين 1 و100.'));
+    if (c.validFrom && c.validUntil && c.validFrom > c.validUntil) return action.setError(tr('تاريخ البداية بعد تاريخ الانتهاء.'));
     const ok = await action.run(() => saveCoupon(c));
     if (ok) {
-      toast('تم حفظ الكوبون.');
+      toast(tr('تم حفظ الكوبون.'));
       onSaved();
     }
   };
@@ -56,34 +57,33 @@ function CouponEditor({ initial, packages, onSaved, onCancel }: { initial: Coupo
   return (
     <form className="card stack" style={{ gap: 16 }} onSubmit={submit}>
       <div className="card-header" style={{ marginBottom: 0 }}>
-        <h2 className="card-title">{isNew ? 'كوبون جديد' : `تعديل ${initial.code}`}</h2>
+        <h2 className="card-title">{isNew ? tr('كوبون جديد') : tr('تعديل {0}', { 0: initial.code })}</h2>
         <button type="button" className="btn btn-ghost btn-sm" onClick={onCancel}>
-          إغلاق
-        </button>
+          {tr('إغلاق')}</button>
       </div>
       {action.error && <Alert kind="danger">{action.error}</Alert>}
       <div className="form-grid">
-        <Field label="الكود" htmlFor="ccode" required>
+        <Field label={tr('الكود')} htmlFor="ccode" required>
           <input id="ccode" className="input latin" value={c.code} disabled={!isNew} onChange={(e) => set('code', e.target.value.toUpperCase())} />
         </Field>
-        <Field label="نسبة الخصم (%)" htmlFor="cpct" required>
+        <Field label={tr('نسبة الخصم (%)')} htmlFor="cpct" required>
           <input id="cpct" type="number" min={1} max={100} className="input" value={c.percentOff} onChange={(e) => set('percentOff', Number(e.target.value))} />
         </Field>
-        <Field label="الوصف / العرض الترويجي" htmlFor="cdesc" className="span-all">
+        <Field label={tr('الوصف / العرض الترويجي')} htmlFor="cdesc" className="span-all">
           <input id="cdesc" className="input" value={c.description} onChange={(e) => set('description', e.target.value)} />
         </Field>
-        <Field label="يبدأ من" htmlFor="cfrom">
+        <Field label={tr('يبدأ من')} htmlFor="cfrom">
           <input id="cfrom" type="date" className="input" value={c.validFrom} onChange={(e) => set('validFrom', e.target.value)} />
         </Field>
-        <Field label="ينتهي في" htmlFor="cuntil">
+        <Field label={tr('ينتهي في')} htmlFor="cuntil">
           <input id="cuntil" type="date" className="input" value={c.validUntil} onChange={(e) => set('validUntil', e.target.value)} />
         </Field>
-        <Field label="الحد الأقصى للاستخدام" htmlFor="cmax" hint="0 = بلا حد">
+        <Field label={tr('الحد الأقصى للاستخدام')} htmlFor="cmax" hint={tr('0 = بلا حد')}>
           <input id="cmax" type="number" min={0} className="input" value={c.maxUses} onChange={(e) => set('maxUses', Number(e.target.value))} />
         </Field>
       </div>
       <fieldset className="stack" style={{ gap: 8, border: 0, padding: 0, margin: 0 }}>
-        <legend className="field-label">الباقات المشمولة (بدون اختيار = كل الباقات)</legend>
+        <legend className="field-label">{tr('الباقات المشمولة (بدون اختيار = كل الباقات)')}</legend>
         <div className="row">
           {packages.map((p) => (
             <label key={p.id} className="check">
@@ -94,7 +94,7 @@ function CouponEditor({ initial, packages, onSaved, onCancel }: { initial: Coupo
         </div>
       </fieldset>
       <fieldset className="stack" style={{ gap: 8, border: 0, padding: 0, margin: 0 }}>
-        <legend className="field-label">مدة الاشتراك (بدون اختيار = الشهري والسنوي)</legend>
+        <legend className="field-label">{tr('مدة الاشتراك (بدون اختيار = الشهري والسنوي)')}</legend>
         <div className="row">
           {(Object.keys(BILLING_CYCLE) as BillingCycle[]).map((cy) => (
             <label key={cy} className="check">
@@ -106,15 +106,12 @@ function CouponEditor({ initial, packages, onSaved, onCancel }: { initial: Coupo
       </fieldset>
       <label className="check">
         <input type="checkbox" checked={c.active} onChange={(e) => set('active', e.target.checked)} />
-        الكوبون مفعّل
-      </label>
+        {tr('الكوبون مفعّل')}</label>
       <div className="row">
         <button type="submit" className="btn btn-primary" disabled={action.busy}>
-          حفظ
-        </button>
+          {tr('حفظ')}</button>
         <button type="button" className="btn btn-ghost" onClick={onCancel}>
-          إلغاء
-        </button>
+          {tr('إلغاء')}</button>
       </div>
     </form>
   );
@@ -134,13 +131,12 @@ export function CouponsPage() {
     <>
       <div className="page-head">
         <div>
-          <h1>الكوبونات والعروض الترويجية</h1>
-          <p>خصومات على رسوم العضوية يُدخلها الطبيب عند الدفع، وتُحتسب مرات الاستخدام عند تأكيد الدفعة.</p>
+          <h1>{tr('الكوبونات والعروض الترويجية')}</h1>
+          <p>{tr('خصومات على رسوم العضوية يُدخلها الطبيب عند الدفع، وتُحتسب مرات الاستخدام عند تأكيد الدفعة.')}</p>
         </div>
         <button type="button" className="btn btn-primary" onClick={() => setEditing({ ...EMPTY })}>
           <Icon name="plus" size={18} />
-          كوبون جديد
-        </button>
+          {tr('كوبون جديد')}</button>
       </div>
 
       {editing && (
@@ -158,18 +154,18 @@ export function CouponsPage() {
 
       <section className="card">
         {data.coupons.length === 0 ? (
-          <Empty icon="tag">لا توجد كوبونات.</Empty>
+          <Empty icon="tag">{tr('لا توجد كوبونات.')}</Empty>
         ) : (
           <div className="table-wrap">
             <table className="table" style={{ minWidth: 760 }}>
               <thead>
                 <tr>
-                  <th>الكود</th>
-                  <th>الخصم</th>
-                  <th>ينطبق على</th>
-                  <th>الصلاحية</th>
-                  <th>الاستخدام</th>
-                  <th>الحالة</th>
+                  <th>{tr('الكود')}</th>
+                  <th>{tr('الخصم')}</th>
+                  <th>{tr('ينطبق على')}</th>
+                  <th>{tr('الصلاحية')}</th>
+                  <th>{tr('الاستخدام')}</th>
+                  <th>{tr('الحالة')}</th>
                   <th />
                 </tr>
               </thead>
@@ -184,12 +180,12 @@ export function CouponsPage() {
                       </td>
                       <td>{c.percentOff}%</td>
                       <td className="small">
-                        <span className="latin">{c.packageIds.length ? c.packageIds.map((id) => data.packages.find((p) => p.id === id)?.code ?? id).join(', ') : 'كل الباقات'}</span>
+                        <span className="latin">{c.packageIds.length ? c.packageIds.map((id) => data.packages.find((p) => p.id === id)?.code ?? id).join(', ') : tr('كل الباقات')}</span>
                         {' · '}
-                        {c.cycles.length ? c.cycles.map((cy) => BILLING_CYCLE[cy]).join('، ') : 'كل المدد'}
+                        {c.cycles.length ? c.cycles.map((cy) => BILLING_CYCLE[cy]).join(tr('، ')) : tr('كل المدد')}
                       </td>
                       <td className="nowrap small">
-                        {c.validFrom ? formatDate(c.validFrom) : '—'} ← {c.validUntil ? formatDate(c.validUntil) : 'مفتوح'}
+                        {c.validFrom ? formatDate(c.validFrom) : '—'} ← {c.validUntil ? formatDate(c.validUntil) : tr('مفتوح')}
                       </td>
                       <td>
                         {c.usedCount}
@@ -201,8 +197,7 @@ export function CouponsPage() {
                       <td>
                         <button type="button" className="btn btn-ghost btn-sm" onClick={() => setEditing(c)}>
                           <Icon name="edit" size={16} />
-                          تعديل
-                        </button>
+                          {tr('تعديل')}</button>
                       </td>
                     </tr>
                   );

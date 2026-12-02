@@ -93,7 +93,8 @@
   display: none;
 }
 
-@media (max-width: 1180px) {
+/* Below this width the full navigation no longer fits on one row, so it moves behind the menu button. */
+@media (max-width: 1279px) {
   .site-header .menu-toggle {
     display: inline-flex;
   }
@@ -510,7 +511,8 @@
 /* ---------- Cards grid ---------- */
 .cards-3 {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  /* At most three columns; fewer when a column would drop below 290px. */
+  grid-template-columns: repeat(auto-fit, minmax(max(min(290px, 100%), calc((100% - 40px) / 3)), 1fr));
   gap: 20px;
 }
 

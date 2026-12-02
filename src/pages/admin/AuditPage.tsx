@@ -8,55 +8,56 @@ import { downloadCsv, isoDate } from '../../lib/csv';
 import { formatDateTime } from '../../lib/format';
 import { useLoad } from '../../lib/hooks';
 import type { AuditEntry, Role } from '../../lib/types';
+import { tr } from '../../lib/i18n';
 
 /** Human labels for audit actions; unknown actions are shown as-is. */
 const ACTION_LABEL: Record<string, string> = {
-  'auth.login': 'تسجيل دخول',
-  'account.registered': 'تسجيل حساب جديد',
-  'account.phone_verified': 'توثيق رقم الهاتف',
-  'account.created_by_admin': 'إنشاء حساب من الإدارة',
-  'user.active': 'اعتماد حساب',
-  'user.rejected': 'رفض حساب',
-  'user.suspended': 'إيقاف حساب',
-  'user.pending': 'إعادة حساب للمراجعة',
-  'user.profile_updated': 'تعديل الملف المهني',
-  'user.updated_by_admin': 'تعديل بيانات عضو من الإدارة',
-  'request.created': 'إنشاء طلب',
-  'request.updated': 'تحديث ملف (إدارة)',
-  'request.lawyer_updated': 'تحديث ملف (محامٍ)',
-  'request.note_added': 'إضافة ملاحظة / رسالة',
-  'request.conflict_cleared': 'اجتياز فحص التعارض',
-  'request.conflict_conflict': 'رفض لوجود تعارض',
-  'request.file_uploaded': 'رفع مستند',
-  'request.file_opened': 'فتح / تحميل مستند',
-  'event.created': 'إضافة موعد',
-  'event.cancelled': 'إلغاء موعد',
-  'time.logged': 'تسجيل وقت عمل',
-  'payment.submitted': 'تقديم دفعة',
-  'payment.confirmed': 'تأكيد دفعة',
-  'payment.rejected': 'رفض دفعة',
-  'payment.recorded': 'تسجيل دفعة يدوياً',
-  'payment.refund_requested': 'طلب استرداد',
-  'payment.refunded': 'موافقة على استرداد',
-  'payment.refund_declined': 'رفض استرداد',
-  'membership.cancelled': 'إيقاف عضوية',
-  'package.saved': 'تعديل باقة',
-  'package.created': 'إنشاء باقة',
-  'package.seeded': 'إنشاء الباقات الافتراضية',
-  'coupon.created': 'إنشاء كوبون',
-  'coupon.updated': 'تعديل كوبون',
-  'lawyer.created': 'إضافة محامٍ',
-  'lawyer.updated': 'تعديل بيانات محامٍ',
-  'lawyer.login_created': 'إنشاء حساب دخول لمحامٍ',
-  'lawyer.license_verified': 'تأكيد ترخيص محامٍ',
-  'lawyer.license_unverified': 'إلغاء تأكيد ترخيص',
-  'lawyer.document_uploaded': 'رفع مستند تحقق لمحامٍ',
-  'article.created': 'إضافة مقال',
-  'article.updated': 'تعديل مقال',
-  'support.message_sent': 'رسالة دعم',
-  'support.replied': 'رد على رسالة',
-  'support.closed': 'إغلاق رسالة',
-  'settings.updated': 'تعديل الإعدادات أو النصوص',
+  'auth.login': tr('تسجيل دخول'),
+  'account.registered': tr('تسجيل حساب جديد'),
+  'account.phone_verified': tr('توثيق رقم الهاتف'),
+  'account.created_by_admin': tr('إنشاء حساب من الإدارة'),
+  'user.active': tr('اعتماد حساب'),
+  'user.rejected': tr('رفض حساب'),
+  'user.suspended': tr('إيقاف حساب'),
+  'user.pending': tr('إعادة حساب للمراجعة'),
+  'user.profile_updated': tr('تعديل الملف المهني'),
+  'user.updated_by_admin': tr('تعديل بيانات عضو من الإدارة'),
+  'request.created': tr('إنشاء طلب'),
+  'request.updated': tr('تحديث ملف (إدارة)'),
+  'request.lawyer_updated': tr('تحديث ملف (محامٍ)'),
+  'request.note_added': tr('إضافة ملاحظة / رسالة'),
+  'request.conflict_cleared': tr('اجتياز فحص التعارض'),
+  'request.conflict_conflict': tr('رفض لوجود تعارض'),
+  'request.file_uploaded': tr('رفع مستند'),
+  'request.file_opened': tr('فتح / تحميل مستند'),
+  'event.created': tr('إضافة موعد'),
+  'event.cancelled': tr('إلغاء موعد'),
+  'time.logged': tr('تسجيل وقت عمل'),
+  'payment.submitted': tr('تقديم دفعة'),
+  'payment.confirmed': tr('تأكيد دفعة'),
+  'payment.rejected': tr('رفض دفعة'),
+  'payment.recorded': tr('تسجيل دفعة يدوياً'),
+  'payment.refund_requested': tr('تقديم طلب استرداد'),
+  'payment.refunded': tr('موافقة على استرداد'),
+  'payment.refund_declined': tr('رفض استرداد'),
+  'membership.cancelled': tr('إيقاف عضوية'),
+  'package.saved': tr('تعديل باقة'),
+  'package.created': tr('إنشاء باقة'),
+  'package.seeded': tr('إنشاء الباقات الافتراضية'),
+  'coupon.created': tr('إنشاء كوبون'),
+  'coupon.updated': tr('تعديل كوبون'),
+  'lawyer.created': tr('تمت إضافة محامٍ'),
+  'lawyer.updated': tr('تعديل بيانات محامٍ'),
+  'lawyer.login_created': tr('إنشاء حساب دخول لمحامٍ'),
+  'lawyer.license_verified': tr('تأكيد ترخيص محامٍ'),
+  'lawyer.license_unverified': tr('إلغاء تأكيد ترخيص'),
+  'lawyer.document_uploaded': tr('رفع مستند تحقق لمحامٍ'),
+  'article.created': tr('إضافة مقال'),
+  'article.updated': tr('تعديل مقال'),
+  'support.message_sent': tr('إرسال رسالة دعم'),
+  'support.replied': tr('رد على رسالة'),
+  'support.closed': tr('إغلاق رسالة'),
+  'settings.updated': tr('تعديل الإعدادات أو النصوص'),
 };
 
 const TARGET_LINK: Record<string, (id: string) => string> = {
@@ -86,8 +87,8 @@ export function AuditPage() {
     <>
       <div className="page-head">
         <div>
-          <h1>سجل الإجراءات</h1>
-          <p>كل عملية دخول وتعديل ورفع وتحميل مسجّلة بالتاريخ والوقت واسم المستخدم. السجل غير قابل للتعديل أو الحذف.</p>
+          <h1>{tr('سجل الإجراءات')}</h1>
+          <p>{tr('كل عملية دخول وتعديل ورفع وتحميل مسجّلة بالتاريخ والوقت واسم المستخدم. السجل غير قابل للتعديل أو الحذف.')}</p>
         </div>
         <button
           type="button"
@@ -95,45 +96,43 @@ export function AuditPage() {
           disabled={!rows.length}
           onClick={() =>
             downloadCsv(`medlaw-audit-${isoDate(Date.now())}`, rows, [
-              { label: 'التاريخ والوقت', value: (e) => new Date(e.createdAt).toISOString() },
-              { label: 'المستخدم', value: (e) => e.actorName },
-              { label: 'الدور', value: (e) => (e.actorRole === 'system' ? 'النظام' : ROLE_LABEL[e.actorRole]) },
-              { label: 'الإجراء', value: (e) => label(e) },
-              { label: 'النوع', value: (e) => e.targetType },
-              { label: 'المعرّف', value: (e) => e.targetId },
-              { label: 'التفاصيل', value: (e) => e.details },
+              { label: tr('التاريخ والوقت'), value: (e) => new Date(e.createdAt).toISOString() },
+              { label: tr('المستخدم'), value: (e) => e.actorName },
+              { label: tr('الدور'), value: (e) => (e.actorRole === 'system' ? tr('النظام') : ROLE_LABEL[e.actorRole]) },
+              { label: tr('الإجراء'), value: (e) => label(e) },
+              { label: tr('النوع'), value: (e) => e.targetType },
+              { label: tr('المعرّف'), value: (e) => e.targetId },
+              { label: tr('التفاصيل'), value: (e) => e.details },
             ])
           }
         >
           <Icon name="download" size={18} />
-          تصدير CSV
-        </button>
+          {tr('تصدير CSV')}</button>
       </div>
       <div className="toolbar">
-        <div className="pills" role="group" aria-label="الدور">
-          {([['', 'الكل'], ['admin', 'الإدارة'], ['lawyer', 'المحامون'], ['doctor', 'الأطباء']] as const).map(([r, l]) => (
+        <div className="pills" role="group" aria-label={tr('الدور')}>
+          {([['', tr('الكل')], ['admin', tr('الإدارة')], ['lawyer', tr('المحامون')], ['doctor', tr('الأطباء')]] as const).map(([r, l]) => (
             <button key={r} type="button" className="pill" aria-pressed={role === r} onClick={() => setRole(r)}>
               {l}
             </button>
           ))}
         </div>
         <label htmlFor="asearch" className="sr-only">
-          بحث
-        </label>
-        <input id="asearch" className="input" placeholder="بحث بالاسم أو الإجراء أو التفاصيل…" value={q} onChange={(e) => setQ(e.target.value)} />
+          {tr('بحث')}</label>
+        <input id="asearch" className="input" placeholder={tr('بحث بالاسم أو الإجراء أو التفاصيل…')} value={q} onChange={(e) => setQ(e.target.value)} />
       </div>
       <section className="card">
         {rows.length === 0 ? (
-          <Empty icon="list">لا توجد إجراءات مطابقة.</Empty>
+          <Empty icon="list">{tr('لا توجد إجراءات مطابقة.')}</Empty>
         ) : (
           <div className="table-wrap">
             <table className="table" style={{ minWidth: 860 }}>
               <thead>
                 <tr>
-                  <th>التاريخ والوقت</th>
-                  <th>المستخدم</th>
-                  <th>الإجراء</th>
-                  <th>التفاصيل</th>
+                  <th>{tr('التاريخ والوقت')}</th>
+                  <th>{tr('المستخدم')}</th>
+                  <th>{tr('الإجراء')}</th>
+                  <th>{tr('التفاصيل')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -143,7 +142,7 @@ export function AuditPage() {
                     <tr key={e.id}>
                       <td className="nowrap small">{formatDateTime(e.createdAt)}</td>
                       <td className="nowrap">
-                        {e.actorName} <Badge tone={e.actorRole === 'admin' ? 'navy' : e.actorRole === 'lawyer' ? 'teal' : 'gray'}>{e.actorRole === 'system' ? 'النظام' : ROLE_LABEL[e.actorRole]}</Badge>
+                        {e.actorName} <Badge tone={e.actorRole === 'admin' ? 'navy' : e.actorRole === 'lawyer' ? 'teal' : 'gray'}>{e.actorRole === 'system' ? tr('النظام') : ROLE_LABEL[e.actorRole]}</Badge>
                       </td>
                       <td className="nowrap">{label(e)}</td>
                       <td className="small">

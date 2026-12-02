@@ -1,10 +1,11 @@
 import { backend } from '../backend';
 import type { BatchOp } from '../backend/types';
-import { BILLING_CYCLE, PAYMENT_METHOD } from '../constants';
+import { BILLING_CYCLE_AR } from '../constants';
 import { AppError } from '../errors';
 import { randomCode, todayIso } from '../format';
 import { requireActor } from '../session';
 import type { BillingCycle, Coupon, Membership, Package, Payment, PaymentMethod, UserProfile } from '../types';
+import { msg } from '../stored';
 import { byNewest, logAction, notify, withoutId } from './core';
 
 const db = () => backend().db;
@@ -87,7 +88,7 @@ function membershipData(existing: Membership | null, uid: string, pkg: Package, 
 export async function cancelMembership(uid: string, reason = '') {
   requireActor();
   await db().update('memberships', uid, { status: 'cancelled', updatedAt: Date.now() });
-  await notify(uid, 'تم إيقاف عضويتك', reason || 'يرجى التواصل مع الإدارة لمعرفة التفاصيل.', '/doctor/membership');
+  await notify(uid, msg('تم إيقاف عضويتك'), reason || msg('يرجى التواصل مع الإدارة لمعرفة التفاصيل.'), '/doctor/membership');
   await logAction('membership.cancelled', 'membership', uid, reason);
 }
 
@@ -184,7 +185,7 @@ export async function submitPayment(args: {
     createdAt: Date.now(),
   };
   await db().set('payments', id, data);
-  await logAction('payment.submitted', 'payment', id, `${args.pkg.code} — ${BILLING_CYCLE[args.cycle]} — ${PAYMENT_METHOD[args.method]}`);
+  await logAction('payment.submitted', 'payment', id, `${args.pkg.code} — ${args.cycle} — ${args.method}`);
   return id;
 }
 
@@ -206,8 +207,8 @@ export async function confirmPayment(payment: Payment, pkg: Package, opts: { app
   await db().batch(ops);
   await notify(
     payment.uid,
-    'تم تفعيل عضويتك',
-    `تم تأكيد الدفع وتفعيل باقة ${pkg.code} (${BILLING_CYCLE[payment.billingCycle]}). الفاتورة متاحة في صفحة العضوية.`,
+    msg('تم تفعيل عضويتك'),
+    msg('تم تأكيد الدفع وتفعيل باقة {code} ({cycle}). الفاتورة متاحة في صفحة العضوية.', { code: pkg.code, cycle: BILLING_CYCLE_AR[payment.billingCycle] }),
     '/doctor/membership',
   );
   await logAction('payment.confirmed', 'payment', payment.id, `${payment.packageCode} — ${payment.amountJod} JOD`);
@@ -216,7 +217,7 @@ export async function confirmPayment(payment: Payment, pkg: Package, opts: { app
 export async function rejectPayment(payment: Payment, note: string) {
   const actor = requireActor();
   await db().update('payments', payment.id, { status: 'rejected', note, reviewedAt: Date.now(), reviewedBy: actor.uid });
-  await notify(payment.uid, 'تعذّر تأكيد الدفع', note || 'يرجى التواصل مع الإدارة.', '/doctor/membership');
+  await notify(payment.uid, msg('تعذّر تأكيد الدفع'), note || msg('يرجى التواصل مع الإدارة.'), '/doctor/membership');
   await logAction('payment.rejected', 'payment', payment.id, note);
 }
 
@@ -267,8 +268,8 @@ export async function recordManualPayment(args: {
     ops.push({ kind: 'update', path: 'coupons', id: args.coupon.code, data: { usedCount: db().increment(1), updatedAt: now } });
   }
   await db().batch(ops);
-  await notify(args.doctor.uid, 'تم تفعيل عضويتك', `تم تفعيل باقة ${args.pkg.code} (${BILLING_CYCLE[args.cycle]}).`, '/doctor/membership');
-  await logAction('payment.recorded', 'payment', id, `${args.pkg.code} — ${q.amountJod} JOD — ${PAYMENT_METHOD[args.method]}`);
+  await notify(args.doctor.uid, msg('تم تفعيل عضويتك'), msg('تم تفعيل باقة {code} ({cycle}).', { code: args.pkg.code, cycle: BILLING_CYCLE_AR[args.cycle] }), '/doctor/membership');
+  await logAction('payment.recorded', 'payment', id, `${args.pkg.code} — ${q.amountJod} JOD — ${args.method}`);
   return id;
 }
 
@@ -313,8 +314,8 @@ export async function decideRefund(payment: Payment, approve: boolean, note: str
   await db().batch(ops);
   await notify(
     payment.uid,
-    approve ? 'تمت الموافقة على طلب الاسترداد' : 'تعذّرت الموافقة على طلب الاسترداد',
-    note || (approve ? 'سيتم تحويل المبلغ بنفس وسيلة الدفع.' : 'راجع سياسة الاسترداد أو تواصل معنا.'),
+    msg(approve ? 'تمت الموافقة على طلب الاسترداد' : 'تعذّرت الموافقة على طلب الاسترداد'),
+    note || msg(approve ? 'سيتم تحويل المبلغ بنفس وسيلة الدفع.' : 'راجع سياسة الاسترداد أو تواصل معنا.'),
     '/doctor/membership',
   );
   await logAction(approve ? 'payment.refunded' : 'payment.refund_declined', 'payment', payment.id, note);

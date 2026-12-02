@@ -1,7 +1,7 @@
 import { features } from '../../config';
 import { backend } from '../backend';
 import type { BatchOp } from '../backend/types';
-import { ACCEPTED_FILE_TYPES, DEFAULT_SECTOR, REQUEST_STATUS, REQUEST_TYPE } from '../constants';
+import { ACCEPTED_FILE_TYPES, DEFAULT_SECTOR, REQUEST_STATUS_AR, REQUEST_TYPE } from '../constants';
 import { AppError } from '../errors';
 import { randomCode } from '../format';
 import { requireActor } from '../session';
@@ -20,6 +20,7 @@ import type {
   UserProfile,
 } from '../types';
 import { isMembershipActive } from './billing';
+import { arabicOf, msg, type StoredText } from '../stored';
 import { byNewest, logAction, notify } from './core';
 
 const db = () => backend().db;
@@ -125,7 +126,7 @@ export async function createRequest(profile: UserProfile, membership: Membership
   }
 
   await db().batch(ops);
-  await logAction('request.created', 'request', id, `${ref}${additional ? ' (خدمة إضافية)' : ''}`);
+  await logAction('request.created', 'request', id, `${ref}${additional ? ' (additional service)' : ''}`);
   return id;
 }
 
@@ -172,10 +173,10 @@ export async function addUpdate(req: LegalRequest, text: string, visibility: Upd
     createdAt: Date.now(),
   });
   if (actor.role !== 'doctor' && vis === 'doctor') {
-    await notify(req.doctorId, `رسالة جديدة على ملف ${req.ref}`, text.slice(0, 140), doctorLink(req), req.id);
+    await notify(req.doctorId, msg('رسالة جديدة على ملف {ref}', { ref: req.ref }), text.slice(0, 140), doctorLink(req), req.id);
   }
   if (actor.role !== 'lawyer' && req.lawyerUid) {
-    await notify(req.lawyerUid, `رسالة جديدة على ملف ${req.ref}`, text.slice(0, 140), lawyerLink(req), req.id);
+    await notify(req.lawyerUid, msg('رسالة جديدة على ملف {ref}', { ref: req.ref }), text.slice(0, 140), lawyerLink(req), req.id);
   }
   await logAction('request.note_added', 'request', req.id, `${req.ref} (${vis})`);
 }
@@ -191,8 +192,16 @@ function statusSideEffects(req: LegalRequest, next: RequestStatus, now: number, 
   return data;
 }
 
-function statusNote(next: RequestStatus, closeReason?: string) {
-  return `تم تحديث حالة الملف إلى: ${REQUEST_STATUS[next].label}${closeReason ? ` — ${closeReason}` : ''}`;
+function statusNote(next: RequestStatus, closeReason?: string): StoredText {
+  return msg('تم تحديث حالة الملف إلى: {status}{reason}', { status: REQUEST_STATUS_AR[next], reason: closeReason ? ` — ${closeReason}` : '' });
+}
+
+/** A note written by a person is stored as typed; an automatic note is stored as a template. */
+function noteFields(userNote: string | undefined, auto: StoredText | null) {
+  const typed = userNote?.trim();
+  if (typed) return { text: typed };
+  if (auto) return { text: arabicOf(auto), tpl: auto };
+  return null;
 }
 
 /* ---------------- Admin actions ---------------- */
@@ -237,15 +246,15 @@ export async function adminUpdateRequest(req: LegalRequest, patch: AdminRequestP
 
   const ops: BatchOp[] = [{ kind: 'update', path: 'requests', id: req.id, data }];
   const newStatus = data.status as RequestStatus | undefined;
-  const noteText = patch.note?.trim() || (newStatus ? statusNote(newStatus, patch.closeReason) : '');
-  if (noteText) {
+  const note = noteFields(patch.note, newStatus ? statusNote(newStatus, patch.closeReason) : null);
+  if (note) {
     const updatesPath = `requests/${req.id}/updates`;
     ops.push({
       kind: 'set',
       path: updatesPath,
       id: db().newId(updatesPath),
       data: {
-        text: noteText,
+        ...note,
         visibility: patch.note?.trim() ? (patch.noteVisibility ?? 'doctor') : 'doctor',
         authorId: actor.uid,
         authorName: actor.name,
@@ -263,12 +272,12 @@ export async function adminUpdateRequest(req: LegalRequest, patch: AdminRequestP
 
   await db().batch(ops);
   if (newStatus) {
-    await notify(req.doctorId, `تحديث على ملف ${req.ref}`, REQUEST_STATUS[newStatus].label, doctorLink(req), req.id);
+    await notify(req.doctorId, msg('تحديث على ملف {ref}', { ref: req.ref }), msg(REQUEST_STATUS_AR[newStatus]), doctorLink(req), req.id);
   } else if (patch.note?.trim() && patch.noteVisibility !== 'internal') {
-    await notify(req.doctorId, `رسالة جديدة على ملف ${req.ref}`, patch.note.slice(0, 140), doctorLink(req), req.id);
+    await notify(req.doctorId, msg('رسالة جديدة على ملف {ref}', { ref: req.ref }), patch.note.slice(0, 140), doctorLink(req), req.id);
   }
   if (lawyerChanged && patch.lawyer?.linkedUid) {
-    await notify(patch.lawyer.linkedUid, 'تم إسناد ملف جديد إليك', `${req.ref} — ${req.subject}`, lawyerLink(req), req.id);
+    await notify(patch.lawyer.linkedUid, msg('تم إسناد ملف جديد إليك'), `${req.ref} — ${req.subject}`, lawyerLink(req), req.id);
   }
   await logAction('request.updated', 'request', req.id, `${req.ref} — ${changes.join('; ') || 'note'}`);
 }
@@ -278,10 +287,10 @@ export async function reviewConflict(req: LegalRequest, result: 'cleared' | 'con
   const actor = requireActor();
   const now = Date.now();
   const status: RequestStatus = result === 'cleared' ? 'legal_evaluation' : 'closed';
-  const text =
+  const tpl =
     result === 'cleared'
-      ? 'تم فحص تعارض المصالح ولا يوجد تعارض. يمكنك الآن رفع المستندات التفصيلية للملف.'
-      : `تعذّر قبول الملف بسبب وجود تعارض في المصالح.${note ? ` ${note}` : ''}`;
+      ? msg('تم فحص تعارض المصالح ولا يوجد تعارض. يمكنك الآن رفع المستندات التفصيلية للملف.')
+      : msg('تعذّر قبول الملف بسبب وجود تعارض في المصالح.{note}', { note: note ? ` ${note}` : '' });
   const updatesPath = `requests/${req.id}/updates`;
   await db().batch([
     {
@@ -303,7 +312,8 @@ export async function reviewConflict(req: LegalRequest, result: 'cleared' | 'con
       path: updatesPath,
       id: db().newId(updatesPath),
       data: {
-        text,
+        text: arabicOf(tpl),
+        tpl,
         visibility: 'doctor',
         authorId: actor.uid,
         authorName: actor.name,
@@ -314,7 +324,7 @@ export async function reviewConflict(req: LegalRequest, result: 'cleared' | 'con
       },
     },
   ]);
-  await notify(req.doctorId, `نتيجة فحص تعارض المصالح — ${req.ref}`, text, doctorLink(req), req.id);
+  await notify(req.doctorId, msg('نتيجة فحص تعارض المصالح — {ref}', { ref: req.ref }), tpl, doctorLink(req), req.id);
   await logAction(`request.conflict_${result}`, 'request', req.id, req.ref);
 }
 
@@ -348,16 +358,17 @@ export async function lawyerUpdateRequest(req: LegalRequest, patch: LawyerReques
   }
   const newStatus = data.status as RequestStatus | undefined;
   const ops: BatchOp[] = [{ kind: 'update', path: 'requests', id: req.id, data }];
-  const noteText = patch.note?.trim() || (newStatus ? statusNote(newStatus, patch.closeReason) : '');
-  const vis: UpdateVisibility = patch.note?.trim() ? (patch.noteVisibility ?? 'doctor') : 'doctor';
-  if (noteText) {
+  const note = noteFields(patch.note, newStatus ? statusNote(newStatus, patch.closeReason) : null);
+  const typedNote = patch.note?.trim() ?? '';
+  const vis: UpdateVisibility = typedNote ? (patch.noteVisibility ?? 'doctor') : 'doctor';
+  if (note) {
     const updatesPath = `requests/${req.id}/updates`;
     ops.push({
       kind: 'set',
       path: updatesPath,
       id: db().newId(updatesPath),
       data: {
-        text: noteText,
+        ...note,
         visibility: vis,
         authorId: actor.uid,
         authorName: actor.name,
@@ -369,11 +380,11 @@ export async function lawyerUpdateRequest(req: LegalRequest, patch: LawyerReques
   }
   await db().batch(ops);
   if (newStatus === 'awaiting_info') {
-    await notify(req.doctorId, `مطلوب استكمال مستندات — ${req.ref}`, (patch.note ?? '').slice(0, 140) || 'راجع رسالة المحامي على الملف.', doctorLink(req), req.id);
+    await notify(req.doctorId, msg('مطلوب استكمال مستندات — {ref}', { ref: req.ref }), typedNote.slice(0, 140) || msg('راجع رسالة المحامي على الملف.'), doctorLink(req), req.id);
   } else if (newStatus) {
-    await notify(req.doctorId, `تحديث على ملف ${req.ref}`, REQUEST_STATUS[newStatus].label, doctorLink(req), req.id);
-  } else if (noteText && vis === 'doctor') {
-    await notify(req.doctorId, `رسالة جديدة على ملف ${req.ref}`, noteText.slice(0, 140), doctorLink(req), req.id);
+    await notify(req.doctorId, msg('تحديث على ملف {ref}', { ref: req.ref }), msg(REQUEST_STATUS_AR[newStatus]), doctorLink(req), req.id);
+  } else if (typedNote && vis === 'doctor') {
+    await notify(req.doctorId, msg('رسالة جديدة على ملف {ref}', { ref: req.ref }), typedNote.slice(0, 140), doctorLink(req), req.id);
   }
   await logAction('request.lawyer_updated', 'request', req.id, `${req.ref} — ${changes.join('; ') || 'note'}`);
 }
@@ -383,9 +394,11 @@ export async function lawyerUpdateRequest(req: LegalRequest, patch: LawyerReques
 export function canUploadFiles(req: LegalRequest, role: Role) {
   if (!features.uploads) return { ok: false, reason: 'app/uploads-disabled' } as const;
   if (req.status === 'closed') return { ok: false, reason: 'closed' } as const;
-  if (role === 'doctor' && req.type === 'defense' && req.conflictCheck?.status !== 'cleared') {
+  // No case documents enter a defense file — from anyone — before the conflict check is cleared (§22-5).
+  if (req.type === 'defense' && req.conflictCheck?.status !== 'cleared') {
     return { ok: false, reason: 'conflict' } as const;
   }
+  void role;
   return { ok: true, reason: '' } as const;
 }
 
@@ -400,6 +413,8 @@ export async function uploadRequestFile(
   opts: { maxMb: number; version?: 'original' | 'revised'; onProgress?: (p: number) => void },
 ) {
   const actor = requireActor();
+  const allowed = canUploadFiles(req, actor.role);
+  if (!allowed.ok) throw new AppError(allowed.reason === 'conflict' ? 'app/conflict-uploads' : allowed.reason === 'closed' ? 'app/request-closed' : 'app/uploads-disabled');
   validateFile(file, Math.min(opts.maxMb, 20));
   const safeName = file.name.replace(/[^\p{L}\p{N}._-]+/gu, '-').slice(-80);
   const path = `requests/${req.id}/${Date.now()}-${safeName}`;
@@ -417,10 +432,10 @@ export async function uploadRequestFile(
     createdAt: Date.now(),
   });
   if (actor.role !== 'doctor') {
-    await notify(req.doctorId, `مستند جديد على ملف ${req.ref}`, file.name, doctorLink(req), req.id);
+    await notify(req.doctorId, msg('مستند جديد على ملف {ref}', { ref: req.ref }), file.name, doctorLink(req), req.id);
   }
   if (actor.role !== 'lawyer' && req.lawyerUid) {
-    await notify(req.lawyerUid, `مستند جديد على ملف ${req.ref}`, file.name, lawyerLink(req), req.id);
+    await notify(req.lawyerUid, msg('مستند جديد على ملف {ref}', { ref: req.ref }), file.name, lawyerLink(req), req.id);
   }
   await logAction('request.file_uploaded', 'request', req.id, `${req.ref}: ${file.name}`);
 }

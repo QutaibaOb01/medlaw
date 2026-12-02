@@ -1,5 +1,6 @@
-import { EVENT_KIND } from '../constants';
-import { daysUntil, formatDate, formatDateTime } from '../format';
+import { EVENT_KIND_AR } from '../constants';
+import { daysUntil } from '../format';
+import { dateParam, dateTimeParam, msg } from '../stored';
 import type { CaseEvent, Membership, SiteSettings, UserProfile } from '../types';
 import { notifyOnce } from './core';
 
@@ -20,14 +21,22 @@ export async function runDoctorReminders(
   if (membership && membership.status === 'active') {
     const left = daysUntil(membership.endAt);
     if (left < 0) {
-      jobs.push(notifyOnce(`rem-expired-${uid}-${membership.endAt}`, uid, 'انتهت عضويتك', 'جدّد اشتراكك لاستعادة مزايا العضوية والخدمات المشمولة.', '/doctor/membership'));
+      jobs.push(
+        notifyOnce(
+          `rem-expired-${uid}-${membership.endAt}`,
+          uid,
+          msg('انتهت عضويتك'),
+          msg('جدّد اشتراكك لاستعادة مزايا العضوية والخدمات المشمولة.'),
+          '/doctor/membership',
+        ),
+      );
     } else if (left <= settings.renewalReminderDays) {
       jobs.push(
         notifyOnce(
           `rem-renew-${uid}-${membership.endAt}`,
           uid,
-          'اقترب موعد تجديد عضويتك',
-          `تنتهي عضويتك ${membership.packageCode} في ${formatDate(membership.endAt)}.`,
+          msg('اقترب موعد تجديد عضويتك'),
+          msg('تنتهي عضويتك {code} في {date}.', { code: membership.packageCode, date: dateParam(new Date(membership.endAt).toISOString().slice(0, 10)) }),
           '/doctor/membership',
         ),
       );
@@ -46,8 +55,8 @@ export async function runDoctorReminders(
         notifyOnce(
           `rem-${key}-${uid}-${date}`,
           uid,
-          left < 0 ? `انتهت صلاحية ${label}` : `${label} تنتهي قريباً`,
-          `تاريخ الانتهاء المسجّل: ${formatDate(date)}. حدّث بياناتك من ملفك المهني.`,
+          msg(left < 0 ? 'انتهت صلاحية {label}' : '{label} تنتهي قريباً', { label }),
+          msg('تاريخ الانتهاء المسجّل: {date}. حدّث بياناتك من ملفك المهني.', { date: dateParam(date) }),
           '/doctor/profile',
         ),
       );
@@ -61,8 +70,8 @@ export async function runDoctorReminders(
       notifyOnce(
         `rem-event-${ev.id}`,
         uid,
-        `تذكير: ${EVENT_KIND[ev.kind].label} قريب`,
-        `${ev.title} — ${formatDateTime(ev.at)}${ev.location ? ` — ${ev.location}` : ''}`,
+        msg('تذكير: {kind} قريب', { kind: EVENT_KIND_AR[ev.kind] }),
+        msg('{title} — {at}{place}', { title: ev.title, at: dateTimeParam(ev.at), place: ev.location ? ` — ${ev.location}` : '' }),
         `/doctor/requests/${ev.requestId}`,
       ),
     );

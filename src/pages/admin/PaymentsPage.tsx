@@ -9,6 +9,7 @@ import { downloadCsv, isoDate } from '../../lib/csv';
 import { daysAr, daysUntil, formatDate, formatDateTime, formatJod, formatUsd } from '../../lib/format';
 import { useAction, useLoad } from '../../lib/hooks';
 import type { Package, Payment, UserProfile } from '../../lib/types';
+import { tr } from '../../lib/i18n';
 
 type Tab = 'pending' | 'refunds' | 'all' | 'renewals';
 
@@ -28,13 +29,13 @@ function PendingCard({ p, pkg, user, onDone }: { p: Payment; pkg?: Package; user
       return true;
     });
     if (ok) {
-      toast('تم تأكيد الدفع وتفعيل العضوية.');
+      toast(tr('تم تأكيد الدفع وتفعيل العضوية.'));
       onDone();
     }
   };
   const reject = async () => {
     if (!note.trim()) {
-      action.setError('اكتب سبب الرفض ليصل للطبيب.');
+      action.setError(tr('اكتب سبب الرفض ليصل للطبيب.'));
       return;
     }
     const ok = await action.run(async () => {
@@ -42,7 +43,7 @@ function PendingCard({ p, pkg, user, onDone }: { p: Payment; pkg?: Package; user
       return true;
     });
     if (ok) {
-      toast('تم رفض الدفعة.');
+      toast(tr('تم رفض الدفعة.'));
       onDone();
     }
   };
@@ -54,85 +55,80 @@ function PendingCard({ p, pkg, user, onDone }: { p: Payment; pkg?: Package; user
           <p className="bold">
             {p.doctorName} {user && <AccountStatusBadge status={user.status} />}
           </p>
-          <p className="xsmall muted ltr" style={{ textAlign: 'right' }}>
+          <p className="xsmall muted ltr align-page-start">
             {p.doctorEmail}
           </p>
         </div>
         <Badge tone="amber">{PAYMENT_METHOD[p.method]}</Badge>
       </div>
       <dl className="kv">
-        <dt>الباقة</dt>
+        <dt>{tr('الباقة')}</dt>
         <dd>
           <span className="latin bold">{p.packageCode}</span> — {BILLING_CYCLE[p.billingCycle]}
         </dd>
-        <dt>السعر</dt>
+        <dt>{tr('السعر')}</dt>
         <dd>{formatJod(p.listPriceJod ?? p.amountJod)}</dd>
         {p.discountJod > 0 && (
           <>
-            <dt>الخصم</dt>
+            <dt>{tr('الخصم')}</dt>
             <dd>
               − {formatJod(p.discountJod)} <span className="latin">({p.couponCode})</span>
             </dd>
           </>
         )}
-        <dt>المطلوب</dt>
+        <dt>{tr('المطلوب')}</dt>
         <dd className="bold">
           {formatJod(p.amountJod)} {p.method === 'paypal' && <span className="muted">≈ {formatUsd(p.amountUsd)}</span>}
         </dd>
         {p.paypalOrderId && (
           <>
-            <dt>رقم عملية PayPal</dt>
+            <dt>{tr('رقم عملية PayPal')}</dt>
             <dd className="latin">{p.paypalOrderId}</dd>
           </>
         )}
         {p.reference && (
           <>
-            <dt>مرجع التحويل</dt>
+            <dt>{tr('مرجع التحويل')}</dt>
             <dd className="latin">{p.reference}</dd>
           </>
         )}
         {p.note && (
           <>
-            <dt>ملاحظة الطبيب</dt>
+            <dt>{tr('ملاحظة الطبيب')}</dt>
             <dd>{p.note}</dd>
           </>
         )}
-        <dt>التاريخ</dt>
+        <dt>{tr('التاريخ')}</dt>
         <dd>{formatDateTime(p.createdAt)}</dd>
       </dl>
-      {priceMismatch && <Alert kind="warning">المبلغ لا يطابق سعر الباقة الحالي ({formatJod(expected!)}). تحقّق قبل التأكيد.</Alert>}
-      {!pkg && <Alert kind="danger">الباقة غير موجودة أو محذوفة.</Alert>}
-      <Alert kind="info">طابق المبلغ ورقم العملية مع حساب PayPal أو كشف البنك قبل التأكيد.</Alert>
+      {priceMismatch && <Alert kind="warning">{tr('المبلغ لا يطابق سعر الباقة الحالي ({0}). تحقّق قبل التأكيد.', { 0: formatJod(expected!) })}</Alert>}
+      {!pkg && <Alert kind="danger">{tr('الباقة غير موجودة أو محذوفة.')}</Alert>}
+      <Alert kind="info">{tr('طابق المبلغ ورقم العملية مع حساب PayPal أو كشف البنك قبل التأكيد.')}</Alert>
       {action.error && <Alert kind="danger">{action.error}</Alert>}
       {user?.status === 'pending' && (
         <label className="check">
           <input type="checkbox" checked={approve} onChange={(e) => setApprove(e.target.checked)} />
-          اعتماد حساب الطبيب أيضاً (تمت مراجعة بياناته المهنية)
-        </label>
+          {tr('اعتماد حساب الطبيب أيضاً (تمت مراجعة بياناته المهنية)')}</label>
       )}
       {rejecting ? (
         <div className="stack" style={{ gap: 8 }}>
-          <Field label="سبب الرفض (يصل للطبيب)" htmlFor={`rj-${p.id}`}>
+          <Field label={tr('سبب الرفض (يصل للطبيب)')} htmlFor={`rj-${p.id}`}>
             <input id={`rj-${p.id}`} className="input" value={note} onChange={(e) => setNote(e.target.value)} />
           </Field>
           <div className="row">
             <button type="button" className="btn btn-danger btn-sm" disabled={action.busy} onClick={reject}>
-              تأكيد الرفض
-            </button>
+              {tr('تأكيد الرفض')}</button>
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => setRejecting(false)}>
-              تراجع
-            </button>
+              {tr('تراجع')}</button>
           </div>
         </div>
       ) : (
         <div className="row">
           <button type="button" className="btn btn-primary" disabled={action.busy || !pkg} onClick={confirm}>
             <Icon name="check" size={18} />
-            تأكيد الدفع وتفعيل العضوية
-          </button>
+            {tr('تأكيد الدفع وتفعيل العضوية')}</button>
           <button type="button" className="btn btn-outline" disabled={action.busy} onClick={() => setRejecting(true)}>
-            رفض
-          </button>
+            {tr('رفض')}</button>
         </div>
       )}
     </article>
@@ -150,7 +146,7 @@ function RefundCard({ p, onDone }: { p: Payment; onDone: () => void }) {
       return true;
     });
     if (ok) {
-      toast(approve ? 'تمت الموافقة على الاسترداد.' : 'تم رفض طلب الاسترداد.');
+      toast(approve ? tr('تمت الموافقة على الاسترداد.') : tr('تم رفض طلب الاسترداد.'));
       onDone();
     }
   };
@@ -161,30 +157,26 @@ function RefundCard({ p, onDone }: { p: Payment; onDone: () => void }) {
         <span className="latin small">{p.invoiceNumber}</span>
       </div>
       <p className="small">
-        <span className="latin bold">{p.packageCode}</span> — {BILLING_CYCLE[p.billingCycle]} · {formatJod(p.amountJod)} · {PAYMENT_METHOD[p.method]} · دُفعت{' '}
-        {formatDate(p.createdAt)}
+        <span className="latin bold">{p.packageCode}</span> {tr(' — {0} · {1} · {2} · دُفعت {3}', { 0: BILLING_CYCLE[p.billingCycle], 1: formatJod(p.amountJod), 2: PAYMENT_METHOD[p.method], 3: formatDate(p.createdAt) })}
       </p>
       <p className="small">
-        <span className="muted">سبب الطلب:</span> {p.refundReason || '—'}
+        <span className="muted">{tr('سبب الطلب:')}</span> {p.refundReason || '—'}
       </p>
-      <p className="xsmall muted">تاريخ الطلب: {formatDateTime(p.refundRequestedAt)}</p>
+      <p className="xsmall muted">{tr('تاريخ الطلب: {0}', { 0: formatDateTime(p.refundRequestedAt) })}</p>
       {action.error && <Alert kind="danger">{action.error}</Alert>}
-      <Field label="ملاحظة للطبيب" htmlFor={`rf-${p.id}`}>
+      <Field label={tr('ملاحظة للطبيب')} htmlFor={`rf-${p.id}`}>
         <input id={`rf-${p.id}`} className="input" value={note} onChange={(e) => setNote(e.target.value)} />
       </Field>
       <label className="check">
         <input type="checkbox" checked={cancel} onChange={(e) => setCancel(e.target.checked)} />
-        إيقاف العضوية عند الموافقة
-      </label>
+        {tr('إيقاف العضوية عند الموافقة')}</label>
       <div className="row">
         <button type="button" className="btn btn-primary btn-sm" disabled={action.busy} onClick={() => decide(true)}>
-          الموافقة على الاسترداد
-        </button>
+          {tr('الموافقة على الاسترداد')}</button>
         <button type="button" className="btn btn-outline btn-sm" disabled={action.busy} onClick={() => decide(false)}>
-          رفض الطلب
-        </button>
+          {tr('رفض الطلب')}</button>
       </div>
-      <p className="hint">نفّذ التحويل المالي الفعلي من PayPal أو البنك، ثم سجّل القرار هنا.</p>
+      <p className="hint">{tr('نفّذ التحويل المالي الفعلي من PayPal أو البنك، ثم سجّل القرار هنا.')}</p>
     </article>
   );
 }
@@ -212,44 +204,43 @@ export function PaymentsPage() {
     .sort((a, b) => a.endAt - b.endAt);
 
   const tabs: Array<[Tab, string, number]> = [
-    ['pending', 'بانتظار التأكيد', pending.length],
-    ['refunds', 'طلبات الاسترداد', refunds.length],
-    ['renewals', 'التجديدات القريبة', renewals.length],
-    ['all', 'كل المدفوعات والفواتير', data.payments.length],
+    ['pending', tr('بانتظار التأكيد'), pending.length],
+    ['refunds', tr('طلبات الاسترداد'), refunds.length],
+    ['renewals', tr('التجديدات القريبة'), renewals.length],
+    ['all', tr('كل المدفوعات والفواتير'), data.payments.length],
   ];
 
   const exportCsv = () =>
     downloadCsv(`medlaw-payments-${isoDate(Date.now())}`, data.payments, [
-      { label: 'رقم الفاتورة', value: (p) => p.invoiceNumber },
-      { label: 'التاريخ', value: (p) => isoDate(p.createdAt) },
-      { label: 'العضو', value: (p) => p.doctorName },
-      { label: 'البريد', value: (p) => p.doctorEmail },
-      { label: 'الباقة', value: (p) => p.packageCode },
-      { label: 'المدة', value: (p) => BILLING_CYCLE[p.billingCycle] },
-      { label: 'السعر (د.أ)', value: (p) => p.listPriceJod ?? p.amountJod },
-      { label: 'الخصم (د.أ)', value: (p) => p.discountJod ?? 0 },
-      { label: 'الكوبون', value: (p) => p.couponCode ?? '' },
-      { label: 'المبلغ (د.أ)', value: (p) => p.amountJod },
-      { label: 'المبلغ (USD)', value: (p) => (p.method === 'paypal' ? p.amountUsd : '') },
-      { label: 'طريقة الدفع', value: (p) => PAYMENT_METHOD[p.method] },
-      { label: 'المرجع', value: (p) => p.paypalOrderId || p.reference },
-      { label: 'الحالة', value: (p) => PAYMENT_STATUS[p.status].label },
+      { label: tr('رقم الفاتورة'), value: (p) => p.invoiceNumber },
+      { label: tr('التاريخ'), value: (p) => isoDate(p.createdAt) },
+      { label: tr('العضو'), value: (p) => p.doctorName },
+      { label: tr('البريد'), value: (p) => p.doctorEmail },
+      { label: tr('الباقة'), value: (p) => p.packageCode },
+      { label: tr('المدة'), value: (p) => BILLING_CYCLE[p.billingCycle] },
+      { label: tr('السعر (د.أ)'), value: (p) => p.listPriceJod ?? p.amountJod },
+      { label: tr('الخصم (د.أ)'), value: (p) => p.discountJod ?? 0 },
+      { label: tr('الكوبون'), value: (p) => p.couponCode ?? '' },
+      { label: tr('المبلغ (د.أ)'), value: (p) => p.amountJod },
+      { label: tr('المبلغ (USD)'), value: (p) => (p.method === 'paypal' ? p.amountUsd : '') },
+      { label: tr('طريقة الدفع'), value: (p) => PAYMENT_METHOD[p.method] },
+      { label: tr('المرجع'), value: (p) => p.paypalOrderId || p.reference },
+      { label: tr('الحالة'), value: (p) => PAYMENT_STATUS[p.status].label },
     ]);
 
   return (
     <>
       <div className="page-head">
         <div>
-          <h1>المدفوعات والفواتير</h1>
-          <p>تأكيد المدفوعات وتفعيل العضويات، والاستردادات، ومتابعة التجديدات. رسوم العضوية منفصلة عن أتعاب المحاماة ومصاريف القضايا.</p>
+          <h1>{tr('المدفوعات والفواتير')}</h1>
+          <p>{tr('تأكيد المدفوعات وتفعيل العضويات، والاستردادات، ومتابعة التجديدات. رسوم العضوية منفصلة عن أتعاب المحاماة ومصاريف القضايا.')}</p>
         </div>
         <button type="button" className="btn btn-outline" onClick={exportCsv}>
           <Icon name="download" size={18} />
-          تصدير CSV
-        </button>
+          {tr('تصدير CSV')}</button>
       </div>
 
-      <div className="pills" role="tablist" aria-label="أقسام المدفوعات">
+      <div className="pills" role="tablist" aria-label={tr('أقسام المدفوعات')}>
         {tabs.map(([t, label, n]) => (
           <button key={t} type="button" role="tab" className="pill" aria-pressed={tab === t} aria-selected={tab === t} onClick={() => setParams({ tab: t })}>
             {label} ({n})
@@ -260,7 +251,7 @@ export function PaymentsPage() {
       {tab === 'pending' &&
         (pending.length === 0 ? (
           <section className="card">
-            <Empty icon="card">لا توجد مدفوعات بانتظار التأكيد.</Empty>
+            <Empty icon="card">{tr('لا توجد مدفوعات بانتظار التأكيد.')}</Empty>
           </section>
         ) : (
           <div className="cards-2">
@@ -273,7 +264,7 @@ export function PaymentsPage() {
       {tab === 'refunds' &&
         (refunds.length === 0 ? (
           <section className="card">
-            <Empty icon="receipt">لا توجد طلبات استرداد.</Empty>
+            <Empty icon="receipt">{tr('لا توجد طلبات استرداد.')}</Empty>
           </section>
         ) : (
           <div className="cards-2">
@@ -286,17 +277,17 @@ export function PaymentsPage() {
       {tab === 'renewals' && (
         <section className="card">
           {renewals.length === 0 ? (
-            <Empty icon="calendar">لا توجد عضويات تنتهي خلال 30 يوماً.</Empty>
+            <Empty icon="calendar">{tr('لا توجد عضويات تنتهي خلال 30 يوماً.')}</Empty>
           ) : (
             <div className="table-wrap">
               <table className="table" style={{ minWidth: 640 }}>
                 <thead>
                   <tr>
-                    <th>العضو</th>
-                    <th>الباقة</th>
-                    <th>المدة</th>
-                    <th>تاريخ الانتهاء</th>
-                    <th>الحالة</th>
+                    <th>{tr('العضو')}</th>
+                    <th>{tr('الباقة')}</th>
+                    <th>{tr('المدة')}</th>
+                    <th>{tr('تاريخ الانتهاء')}</th>
+                    <th>{tr('الحالة')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -313,7 +304,7 @@ export function PaymentsPage() {
                         <td className="latin">{m.packageCode}</td>
                         <td>{BILLING_CYCLE[m.billingCycle]}</td>
                         <td className="nowrap">{formatDate(m.endAt)}</td>
-                        <td>{isMembershipActive(m) ? <Badge tone={left <= 7 ? 'red' : 'amber'}>متبقٍ {daysAr(left)}</Badge> : <Badge tone="gray">منتهية منذ {daysAr(-left)}</Badge>}</td>
+                        <td>{isMembershipActive(m) ? <Badge tone={left <= 7 ? 'red' : 'amber'}>{tr('متبقٍ {0}', { 0: daysAr(left) })}</Badge> : <Badge tone="gray">{tr('منتهية منذ {0}', { 0: daysAr(-left) })}</Badge>}</td>
                       </tr>
                     );
                   })}
@@ -322,8 +313,7 @@ export function PaymentsPage() {
             </div>
           )}
           <p className="hint" style={{ marginTop: 12 }}>
-            يصل للعضو تنبيه تلقائي قبل الانتهاء بالمدة المحددة في الإعدادات، ويستطيع التجديد من حسابه.
-          </p>
+            {tr('يصل للعضو تنبيه تلقائي قبل الانتهاء بالمدة المحددة في الإعدادات، ويستطيع التجديد من حسابه.')}</p>
         </section>
       )}
 
@@ -333,13 +323,13 @@ export function PaymentsPage() {
             <table className="table" style={{ minWidth: 900 }}>
               <thead>
                 <tr>
-                  <th>الفاتورة</th>
-                  <th>العضو</th>
-                  <th>الباقة</th>
-                  <th>المبلغ</th>
-                  <th>الطريقة</th>
-                  <th>الحالة</th>
-                  <th>التاريخ</th>
+                  <th>{tr('الفاتورة')}</th>
+                  <th>{tr('العضو')}</th>
+                  <th>{tr('الباقة')}</th>
+                  <th>{tr('المبلغ')}</th>
+                  <th>{tr('الطريقة')}</th>
+                  <th>{tr('الحالة')}</th>
+                  <th>{tr('التاريخ')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -365,7 +355,7 @@ export function PaymentsPage() {
                       <PaymentStatusBadge status={p.status} />
                       {p.refundStatus === 'requested' && (
                         <div>
-                          <Badge tone="red">طلب استرداد</Badge>
+                          <Badge tone="red">{tr('طلب استرداد')}</Badge>
                         </div>
                       )}
                     </td>

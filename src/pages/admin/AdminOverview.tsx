@@ -5,9 +5,10 @@ import { isMembershipActive, listMemberships, listPayments } from '../../lib/api
 import { listUsers } from '../../lib/api/core';
 import { listRequests } from '../../lib/api/requests';
 import { REQUEST_TYPE } from '../../lib/constants';
-import { formatDate, formatJod } from '../../lib/format';
+import { formatDate, formatJod, hoursAr } from '../../lib/format';
 import { useLoad } from '../../lib/hooks';
 import type { RequestType } from '../../lib/types';
+import { tr } from '../../lib/i18n';
 
 export function AdminOverview() {
   const { data, loading, error, reload } = useLoad(async () => {
@@ -47,8 +48,8 @@ export function AdminOverview() {
     <>
       <div className="page-head">
         <div>
-          <h1>نظرة عامة</h1>
-          <p>ملخص العضويات والطلبات والإيرادات حتى {formatDate(Date.now())}.</p>
+          <h1>{tr('نظرة عامة')}</h1>
+          <p>{tr('ملخص العضويات والطلبات والإيرادات حتى {0}.', { 0: formatDate(Date.now()) })}</p>
         </div>
       </div>
 
@@ -61,9 +62,8 @@ export function AdminOverview() {
               </span>
               <span>
                 <span className="bold" style={{ display: 'block' }}>
-                  {pendingUsers.length} طلب تسجيل بانتظار المراجعة
-                </span>
-                <span className="xsmall muted">راجع بيانات الأطباء واعتمدها</span>
+                  {tr('{0} طلب تسجيل بانتظار المراجعة', { 0: pendingUsers.length })}</span>
+                <span className="xsmall muted">{tr('راجع بيانات الأطباء واعتمدها')}</span>
               </span>
             </Link>
           )}
@@ -74,9 +74,8 @@ export function AdminOverview() {
               </span>
               <span>
                 <span className="bold" style={{ display: 'block' }}>
-                  {pendingPayments.length} دفعة بانتظار التأكيد
-                </span>
-                <span className="xsmall muted">طابقها مع PayPal أو الحوالة ثم فعّل العضوية</span>
+                  {tr('{0} دفعة بانتظار التأكيد', { 0: pendingPayments.length })}</span>
+                <span className="xsmall muted">{tr('طابقها مع PayPal أو الحوالة ثم فعّل العضوية')}</span>
               </span>
             </Link>
           )}
@@ -85,14 +84,13 @@ export function AdminOverview() {
 
       <div className="stats">
         <div className="stat">
-          <span className="stat-label">الأطباء المسجّلون</span>
+          <span className="stat-label">{tr('الأطباء المسجّلون')}</span>
           <span className="stat-value">{users.length}</span>
           <span className="xsmall muted">
-            {users.filter((u) => u.status === 'active').length} مفعّل · {pendingUsers.length} قيد المراجعة
-          </span>
+            {tr('{0} مفعّل · {1} قيد المراجعة', { 0: users.filter((u) => u.status === 'active').length, 1: pendingUsers.length })}</span>
         </div>
         <div className="stat">
-          <span className="stat-label">العضويات النشطة</span>
+          <span className="stat-label">{tr('العضويات النشطة')}</span>
           <span className="stat-value">{activeMemberships.length}</span>
           <span className="xsmall muted latin">
             {Object.entries(byPackage)
@@ -101,34 +99,34 @@ export function AdminOverview() {
           </span>
         </div>
         <div className="stat">
-          <span className="stat-label">إيرادات هذا الشهر</span>
+          <span className="stat-label">{tr('إيرادات هذا الشهر')}</span>
           <span className="stat-value">{formatJod(monthRevenue)}</span>
-          <span className="xsmall muted">هذه السنة: {formatJod(yearRevenue)}</span>
+          <span className="xsmall muted">{tr('هذه السنة: {0}', { 0: formatJod(yearRevenue) })}</span>
         </div>
         <div className="stat">
-          <span className="stat-label">الملفات المفتوحة</span>
+          <span className="stat-label">{tr('الملفات المفتوحة')}</span>
           <span className="stat-value">{open.length}</span>
-          <span className="xsmall muted">متوسط زمن الرد: {avgHours === null ? '—' : `${avgHours} ساعة`}</span>
+          <span className="xsmall muted">{tr('متوسط زمن الرد: {0}', { 0: avgHours === null ? '—' : hoursAr(avgHours) })}</span>
         </div>
       </div>
 
       <div className="cols">
         <section className="card col-main">
           <div className="card-header">
-            <h2 className="card-title">أحدث الطلبات</h2>
+            <h2 className="card-title">{tr('أحدث الطلبات')}</h2>
             <Link to="/admin/requests" className="link-arrow small">
-              كل الطلبات <Icon name="arrowLeft" size={16} />
+              {tr('كل الطلبات ')}<Icon name="arrowLeft" size={16} />
             </Link>
           </div>
           <div className="table-wrap">
             <table className="table" style={{ minWidth: 640 }}>
               <thead>
                 <tr>
-                  <th>رقم الملف</th>
-                  <th>النوع</th>
-                  <th>الطبيب</th>
-                  <th>الحالة</th>
-                  <th>التاريخ</th>
+                  <th>{tr('رقم الملف')}</th>
+                  <th>{tr('النوع')}</th>
+                  <th>{tr('الطبيب')}</th>
+                  <th>{tr('الحالة')}</th>
+                  <th>{tr('التاريخ')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -154,8 +152,7 @@ export function AdminOverview() {
         <div className="col-side">
           <section className="card">
             <h2 className="card-title" style={{ marginBottom: 10 }}>
-              الطلبات حسب النوع
-            </h2>
+              {tr('الطلبات حسب النوع')}</h2>
             <ul className="list-plain">
               {byType.map(([t, n]) => (
                 <li key={t} className="list-item" style={{ justifyContent: 'space-between' }}>
@@ -167,15 +164,14 @@ export function AdminOverview() {
           </section>
           <section className="card">
             <h2 className="card-title" style={{ marginBottom: 10 }}>
-              أكثر أنواع القضايا
-            </h2>
+              {tr('أكثر أنواع القضايا')}</h2>
             {topIncidents.length === 0 ? (
-              <p className="muted small">لا توجد بيانات بعد.</p>
+              <p className="muted small">{tr('لا توجد بيانات بعد.')}</p>
             ) : (
               <ul className="list-plain">
                 {topIncidents.map(([k, n]) => (
                   <li key={k} className="list-item" style={{ justifyContent: 'space-between' }}>
-                    <span className="small">{k}</span>
+                    <span className="small">{tr(k)}</span>
                     <strong>{n}</strong>
                   </li>
                 ))}

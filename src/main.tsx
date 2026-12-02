@@ -16,6 +16,9 @@ import './styles/portal.css';
 import './styles/extra.css';
 import App from './App';
 import { initBackend } from './lib/backend';
+import { applyDocumentLanguage } from './lib/i18n';
+
+applyDocumentLanguage();
 
 const root = createRoot(document.getElementById('root')!);
 

@@ -1,6 +1,8 @@
 import { backend } from '../backend';
-import { EVENT_KIND } from '../constants';
-import { formatDateTime } from '../format';
+import { EVENT_KIND_AR } from '../constants';
+import { isEn } from '../i18n';
+import { localStamp } from '../format';
+import { dateTimeParam, msg } from '../stored';
 import { requireActor } from '../session';
 import type { CaseEvent, EventKind, LegalRequest, Role, TimeEntry } from '../types';
 import { byNewest, logAction, notify } from './core';
@@ -62,24 +64,31 @@ export async function addEvent(req: LegalRequest, input: NewEventInput) {
     createdAt: Date.now(),
   };
   await db().set('events', id, data);
+  const when = { title: data.title, at: dateTimeParam(input.at), place: data.location ? ` — ${data.location}` : '' };
   await notify(
     req.doctorId,
-    `${EVENT_KIND[input.kind].label} جديد على ملف ${req.ref}`,
-    `${data.title} — ${formatDateTime(input.at)}${data.location ? ` — ${data.location}` : ''}`,
+    msg('{kind} جديد على ملف {ref}', { kind: EVENT_KIND_AR[input.kind], ref: req.ref }),
+    msg('{title} — {at}{place}', when),
     `/doctor/requests/${req.id}`,
     req.id,
   );
   if (actor.role === 'admin' && req.lawyerUid) {
-    await notify(req.lawyerUid, `موعد جديد على ملف ${req.ref}`, `${data.title} — ${formatDateTime(input.at)}`, `/lawyer/files/${req.id}`, req.id);
+    await notify(req.lawyerUid, msg('موعد جديد على ملف {ref}', { ref: req.ref }), msg('{title} — {at}{place}', when), `/lawyer/files/${req.id}`, req.id);
   }
-  await logAction('event.created', 'request', req.id, `${req.ref}: ${data.title} @ ${formatDateTime(input.at)}`);
+  await logAction('event.created', 'request', req.id, `${req.ref}: ${data.title} @ ${localStamp(input.at)}`);
   return id;
 }
 
 export async function cancelEvent(req: LegalRequest, event: CaseEvent) {
   requireActor();
   await db().update('events', event.id, { cancelled: true });
-  await notify(req.doctorId, `تم إلغاء موعد على ملف ${req.ref}`, `${event.title} — ${formatDateTime(event.at)}`, `/doctor/requests/${req.id}`, req.id);
+  await notify(
+    req.doctorId,
+    msg('تم إلغاء موعد على ملف {ref}', { ref: req.ref }),
+    msg('{title} — {at}', { title: event.title, at: dateTimeParam(event.at) }),
+    `/doctor/requests/${req.id}`,
+    req.id,
+  );
   await logAction('event.cancelled', 'request', req.id, `${req.ref}: ${event.title}`);
 }
 
@@ -115,6 +124,10 @@ export const totalMinutes = (entries: TimeEntry[]) => entries.reduce((s, e) => s
 export function formatMinutes(min: number) {
   const h = Math.floor(min / 60);
   const m = min % 60;
+  if (isEn()) {
+    if (!h) return `${m} min`;
+    return m ? `${h} h ${m} min` : `${h} h`;
+  }
   if (!h) return `${m} دقيقة`;
   return m ? `${h} س ${m} د` : `${h} ساعة`;
 }

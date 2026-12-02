@@ -1,6 +1,7 @@
 import { backend } from '../backend';
 import { requireActor } from '../session';
 import type { Article, ContactMessage, MessageKind } from '../types';
+import { msg } from '../stored';
 import { byNewest, logAction, notify, withoutId } from './core';
 
 const db = () => backend().db;
@@ -78,11 +79,11 @@ export async function listMessages() {
   return items.sort(byNewest);
 }
 
-export async function replyToMessage(msg: ContactMessage, reply: string) {
+export async function replyToMessage(m: ContactMessage, reply: string) {
   requireActor();
-  await db().update('contactMessages', msg.id, { reply: reply.trim(), status: 'replied', repliedAt: Date.now() });
-  if (msg.uid) await notify(msg.uid, `رد على رسالتك: ${msg.subject}`, reply.slice(0, 140), '/doctor/support');
-  await logAction('support.replied', 'message', msg.id, msg.subject.slice(0, 80));
+  await db().update('contactMessages', m.id, { reply: reply.trim(), status: 'replied', repliedAt: Date.now() });
+  if (m.uid) await notify(m.uid, msg('رد على رسالتك: {subject}', { subject: m.subject }), reply.slice(0, 140), '/doctor/support');
+  await logAction('support.replied', 'message', m.id, m.subject.slice(0, 80));
 }
 
 export async function closeMessage(msg: ContactMessage) {

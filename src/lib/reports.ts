@@ -1,4 +1,5 @@
 import { daysAr, hoursAr } from './format';
+import { tr } from './i18n';
 import type { LegalRequest, Payment } from './types';
 
 /** Hours from submission to the reply (or closing); null while still waiting. */
@@ -8,7 +9,7 @@ export function responseHours(r: LegalRequest) {
 }
 
 export function formatHours(h: number) {
-  if (h < 1) return 'أقل من ساعة';
+  if (h < 1) return tr('أقل من ساعة');
   if (h < 48) return hoursAr(h);
   return daysAr(h / 24);
 }

@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { tr } from '../lib/i18n';
 
 export function ShieldMark({ size = 36, onDark = false }: { size?: number; onDark?: boolean }) {
   const body = onDark ? '#FFFFFF' : '#0B2545';
@@ -24,7 +25,7 @@ export function Wordmark({ size = 20 }: { size?: number }) {
 
 export function Logo({ to = '/', onDark = false, size = 36 }: { to?: string; onDark?: boolean; size?: number }) {
   return (
-    <Link to={to} className="brand" aria-label="MedLaw — الصفحة الرئيسية" style={onDark ? { color: '#fff' } : undefined}>
+    <Link to={to} className="brand" aria-label={tr('MedLaw — الصفحة الرئيسية')} style={onDark ? { color: '#fff' } : undefined}>
       <ShieldMark size={size} onDark={onDark} />
       <Wordmark size={Math.round(size * 0.56)} />
     </Link>

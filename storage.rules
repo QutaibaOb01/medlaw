@@ -35,8 +35,9 @@ service firebase.storage {
             || (legalRequest(requestId).lawyerUid == request.auth.uid && me().status == 'active')
             || isAdmin());
 
-      // a doctor uploads defense documents only after the conflict-of-interest check (§22-5)
+      // nobody uploads defense documents before the conflict-of-interest check is cleared (§22-5)
       allow create: if signedIn() && allowedFile()
+        && (legalRequest(requestId).type != 'defense' || legalRequest(requestId).conflictCheck.status == 'cleared')
         && ((legalRequest(requestId).doctorId == request.auth.uid
              && legalRequest(requestId).status != 'closed'
              && (legalRequest(requestId).type != 'defense' || legalRequest(requestId).conflictCheck.status == 'cleared'))

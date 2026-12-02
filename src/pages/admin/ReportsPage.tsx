@@ -12,20 +12,21 @@ import { formatJod } from '../../lib/format';
 import { useLoad } from '../../lib/hooks';
 import { averageResponse, countBy, formatHours, lastMonths, monthKey, revenueDate, revenuePayments, sumJod } from '../../lib/reports';
 import type { AccountStatus, RequestType } from '../../lib/types';
+import { tr } from '../../lib/i18n';
 
-const MONTHS_AR = ['كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران', 'تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول'];
-const MONTHS_SHORT = ['ك2', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران', 'تموز', 'آب', 'أيلول', 'ت1', 'ت2', 'ك1'];
+const MONTHS_AR = [tr('كانون الثاني'), tr('شباط'), tr('آذار'), tr('نيسان'), tr('أيار'), tr('حزيران'), tr('تموز'), tr('آب'), tr('أيلول'), tr('تشرين الأول'), tr('تشرين الثاني'), tr('كانون الأول')];
+const MONTHS_SHORT = [tr('ك2'), tr('شباط'), tr('آذار'), tr('نيسان'), tr('أيار'), tr('حزيران'), tr('تموز'), tr('آب'), tr('أيلول'), tr('ت1'), tr('ت2'), tr('ك1')];
 const monthLabel = (key: string) => `${MONTHS_AR[Number(key.slice(5)) - 1]} ${key.slice(0, 4)}`;
 
 /** Single-series horizontal bars: one hue (magnitude), value labelled in text ink, anchored at the baseline. */
 function BarList({ rows, format = String, label }: { rows: Array<[string, number]>; format?: (n: number) => string; label: string }) {
   const max = Math.max(1, ...rows.map(([, v]) => v));
-  if (!rows.length) return <p className="muted small">لا توجد بيانات بعد.</p>;
+  if (!rows.length) return <p className="muted small">{tr('لا توجد بيانات بعد.')}</p>;
   return (
     <ul className="bar-list" aria-label={label}>
       {rows.map(([k, v]) => (
-        <li key={k} title={`${k}: ${format(v)}`}>
-          <span className="bar-label">{k}</span>
+        <li key={k} title={`${tr(k)}: ${format(v)}`}>
+          <span className="bar-label">{tr(k)}</span>
           <span className="bar-track" aria-hidden="true">
             <span className="bar-fill" style={{ width: v > 0 ? `${Math.max(2, (v / max) * 100)}%` : 0 }} />
           </span>
@@ -43,9 +44,9 @@ function RevenueColumns({ data }: { data: Array<[string, number]> }) {
   return (
     <>
       <div className="row row-between" style={{ marginBottom: 8 }}>
-        <span className="xsmall muted">آخر 12 شهراً — دينار أردني</span>
+        <span className="xsmall muted">{tr('آخر 12 شهراً — دينار أردني')}</span>
         <button type="button" className="btn btn-ghost btn-sm" aria-pressed={table} onClick={() => setTable((t) => !t)}>
-          {table ? 'عرض الرسم' : 'عرض كجدول'}
+          {table ? tr('عرض الرسم') : tr('عرض كجدول')}
         </button>
       </div>
       {table ? (
@@ -53,8 +54,8 @@ function RevenueColumns({ data }: { data: Array<[string, number]> }) {
           <table className="table">
             <thead>
               <tr>
-                <th>الشهر</th>
-                <th>الإيراد</th>
+                <th>{tr('الشهر')}</th>
+                <th>{tr('الإيراد')}</th>
               </tr>
             </thead>
             <tbody>
@@ -68,7 +69,7 @@ function RevenueColumns({ data }: { data: Array<[string, number]> }) {
           </table>
         </div>
       ) : (
-        <div className="columns-chart" role="img" aria-label={`الإيرادات الشهرية: ${data.map(([k, v]) => `${monthLabel(k)} ${v}`).join('، ')}`}>
+        <div className="columns-chart" role="img" aria-label={tr('الإيرادات الشهرية: {0}', { 0: data.map(([k, v]) => `${monthLabel(k)} ${v}`).join(tr('، ')) })}>
           {data.map(([k, v]) => (
             <div key={k} className="col" title={`${monthLabel(k)}: ${formatJod(v)}`} tabIndex={0}>
               <span className="col-value">{v ? Math.round(v) : ''}</span>
@@ -124,68 +125,66 @@ export function ReportsPage() {
 
   const exportAll = () =>
     downloadCsv(`medlaw-report-${isoDate(Date.now())}`, [
-      ['الأعضاء المسجّلون', users.length],
-      ...(Object.keys(ACCOUNT_STATUS) as AccountStatus[]).map((s) => [`أعضاء — ${ACCOUNT_STATUS[s].label}`, users.filter((u) => u.status === s).length] as [string, number]),
-      ['العضويات النشطة', active.length],
-      ['العضويات المنتهية أو الموقوفة', ended.length],
-      ...countBy(active, (m) => m.packageCode).map(([k, v]) => [`نشطة — ${k}`, v] as [string, number]),
-      ...byMonth.map(([k, v]) => [`إيراد ${k}`, v] as [string, number]),
-      ...years.map((y) => [`إيراد سنة ${y}`, sumJod(revenue.filter((p) => new Date(revenueDate(p)).getFullYear() === y))] as [string, number]),
-      ...(Object.keys(REQUEST_TYPE) as RequestType[]).map((t) => [`عدد ${REQUEST_TYPE[t].label}`, requests.filter((r) => r.type === t).length] as [string, number]),
-      ['متوسط زمن الاستجابة (ساعة)', Math.round(averageResponse(requests) ?? 0)],
-      ...lawyerRows.map((l) => [`أداء ${l.name}: ملفات مسندة / مغلقة / ساعات عمل`, `${l.assigned} / ${l.closed} / ${Math.round(l.minutes / 60)}`] as [string, string]),
+      [tr('الأعضاء المسجّلون'), users.length],
+      ...(Object.keys(ACCOUNT_STATUS) as AccountStatus[]).map((s) => [tr('أعضاء — {0}', { 0: ACCOUNT_STATUS[s].label }), users.filter((u) => u.status === s).length] as [string, number]),
+      [tr('العضويات النشطة'), active.length],
+      [tr('العضويات المنتهية أو الموقوفة'), ended.length],
+      ...countBy(active, (m) => m.packageCode).map(([k, v]) => [tr('نشطة — {0}', { 0: k }), v] as [string, number]),
+      ...byMonth.map(([k, v]) => [tr('إيراد {0}', { 0: k }), v] as [string, number]),
+      ...years.map((y) => [tr('إيراد سنة {0}', { 0: y }), sumJod(revenue.filter((p) => new Date(revenueDate(p)).getFullYear() === y))] as [string, number]),
+      ...(Object.keys(REQUEST_TYPE) as RequestType[]).map((t) => [tr('عدد {0}', { 0: REQUEST_TYPE[t].label }), requests.filter((r) => r.type === t).length] as [string, number]),
+      [tr('متوسط زمن الاستجابة (ساعة)'), Math.round(averageResponse(requests) ?? 0)],
+      ...lawyerRows.map((l) => [tr('أداء {0}: ملفات مسندة / مغلقة / ساعات عمل', { 0: l.name }), `${l.assigned} / ${l.closed} / ${Math.round(l.minutes / 60)}`] as [string, string]),
     ] as Array<[string, string | number]>, [
-      { label: 'المؤشر', value: (r) => r[0] },
-      { label: 'القيمة', value: (r) => r[1] },
+      { label: tr('المؤشر'), value: (r) => r[0] },
+      { label: tr('القيمة'), value: (r) => r[1] },
     ]);
 
   return (
     <>
       <div className="page-head">
         <div>
-          <h1>التقارير</h1>
-          <p>الأعضاء والاشتراكات والإيرادات والطلبات وأداء المحامين. الإيرادات هنا رسوم عضوية فقط، منفصلة عن أتعاب المحاماة.</p>
+          <h1>{tr('التقارير')}</h1>
+          <p>{tr('الأعضاء والاشتراكات والإيرادات والطلبات وأداء المحامين. الإيرادات هنا رسوم عضوية فقط، منفصلة عن أتعاب المحاماة.')}</p>
         </div>
         <button type="button" className="btn btn-outline" onClick={exportAll}>
           <Icon name="download" size={18} />
-          تصدير التقرير CSV
-        </button>
+          {tr('تصدير التقرير CSV')}</button>
       </div>
 
       <div className="stats">
         <div className="stat">
-          <span className="stat-label">عدد الأعضاء</span>
+          <span className="stat-label">{tr('عدد الأعضاء')}</span>
           <span className="stat-value">{users.length}</span>
           <span className="xsmall muted">
-            {users.filter((u) => u.status === 'active').length} مفعّل · {users.filter((u) => u.status === 'pending').length} قيد المراجعة
-          </span>
+            {tr('{0} مفعّل · {1} قيد المراجعة', { 0: users.filter((u) => u.status === 'active').length, 1: users.filter((u) => u.status === 'pending').length })}</span>
         </div>
         <div className="stat">
-          <span className="stat-label">الاشتراكات النشطة / المنتهية</span>
+          <span className="stat-label">{tr('الاشتراكات النشطة / المنتهية')}</span>
           <span className="stat-value">
             {active.length} <span className="muted" style={{ fontSize: 20 }}>/ {ended.length}</span>
           </span>
-          <span className="xsmall muted">المنتهية تشمل الموقوفة</span>
+          <span className="xsmall muted">{tr('المنتهية تشمل الموقوفة')}</span>
         </div>
         <div className="stat">
-          <span className="stat-label">إيرادات {year}</span>
+          <span className="stat-label">{tr('إيرادات {0}', { 0: year })}</span>
           <span className="stat-value" style={{ fontSize: 28 }}>
             {formatJod(sumJod(revenue.filter((p) => new Date(revenueDate(p)).getFullYear() === year)))}
           </span>
-          <span className="xsmall muted">هذا الشهر: {formatJod(byMonth[byMonth.length - 1][1])}</span>
+          <span className="xsmall muted">{tr('هذا الشهر: {0}', { 0: formatJod(byMonth[byMonth.length - 1][1]) })}</span>
         </div>
         <div className="stat">
-          <span className="stat-label">متوسط زمن الاستجابة</span>
+          <span className="stat-label">{tr('متوسط زمن الاستجابة')}</span>
           <span className="stat-value" style={{ fontSize: 28 }}>
             {averageResponse(requests) === null ? '—' : formatHours(averageResponse(requests)!)}
           </span>
-          <span className="xsmall muted">من التقديم حتى الرد</span>
+          <span className="xsmall muted">{tr('من التقديم حتى الرد')}</span>
         </div>
       </div>
 
       <section className="card">
         <div className="card-header">
-          <h2 className="card-title">الإيرادات الشهرية</h2>
+          <h2 className="card-title">{tr('الإيرادات الشهرية')}</h2>
           <span className="small">
             {years.map((y) => (
               <span key={y} style={{ marginInlineStart: 12 }}>
@@ -200,38 +199,31 @@ export function ReportsPage() {
       <div className="cards-2">
         <section className="card">
           <h2 className="card-title" style={{ marginBottom: 12 }}>
-            الأعضاء بحسب الباقة (العضويات النشطة)
-          </h2>
-          <BarList label="الأعضاء بحسب الباقة" rows={countBy(active, (m) => m.packageCode)} />
+            {tr('الأعضاء بحسب الباقة (العضويات النشطة)')}</h2>
+          <BarList label={tr('الأعضاء بحسب الباقة')} rows={countBy(active, (m) => m.packageCode)} />
         </section>
         <section className="card">
           <h2 className="card-title" style={{ marginBottom: 12 }}>
-            الطلبات بحسب النوع
-          </h2>
-          <BarList label="الطلبات بحسب النوع" rows={(Object.keys(REQUEST_TYPE) as RequestType[]).map((t) => [REQUEST_TYPE[t].label, requests.filter((r) => r.type === t).length])} />
+            {tr('الطلبات بحسب النوع')}</h2>
+          <BarList label={tr('الطلبات بحسب النوع')} rows={(Object.keys(REQUEST_TYPE) as RequestType[]).map((t) => [REQUEST_TYPE[t].label, requests.filter((r) => r.type === t).length])} />
           <p className="xsmall muted" style={{ marginTop: 10 }}>
-            الاستشارات: {consultations.length} (منها {consultations.filter((c) => c.additional).length} خدمة إضافية) · ملفات الدفاع: {defense.length} (مفتوحة{' '}
-            {defense.filter((d) => d.status !== 'closed').length})
-          </p>
+            {tr('الاستشارات: {0} (منها {1} خدمة إضافية) · ملفات الدفاع: {2} (مفتوحة {3})', { 0: consultations.length, 1: consultations.filter((c) => c.additional).length, 2: defense.length, 3: defense.filter((d) => d.status !== 'closed').length })}</p>
         </section>
         <section className="card">
           <h2 className="card-title" style={{ marginBottom: 12 }}>
-            أنواع القضايا الأكثر شيوعاً
-          </h2>
-          <BarList label="أنواع القضايا" rows={countBy(defense, (r) => r.incidentType)} />
+            {tr('أنواع القضايا الأكثر شيوعاً')}</h2>
+          <BarList label={tr('أنواع القضايا')} rows={countBy(defense, (r) => r.incidentType)} />
         </section>
         <section className="card">
           <h2 className="card-title" style={{ marginBottom: 12 }}>
-            مجالات الاستشارات الأكثر طلباً
-          </h2>
-          <BarList label="مجالات الاستشارات" rows={countBy(consultations, (r) => r.legalArea)} />
+            {tr('مجالات الاستشارات الأكثر طلباً')}</h2>
+          <BarList label={tr('مجالات الاستشارات')} rows={countBy(consultations, (r) => r.legalArea)} />
         </section>
         <section className="card">
           <h2 className="card-title" style={{ marginBottom: 12 }}>
-            متوسط زمن الاستجابة بحسب النوع
-          </h2>
+            {tr('متوسط زمن الاستجابة بحسب النوع')}</h2>
           <BarList
-            label="متوسط زمن الاستجابة"
+            label={tr('متوسط زمن الاستجابة')}
             format={(h) => formatHours(h)}
             rows={(Object.keys(REQUEST_TYPE) as RequestType[])
               .map((t) => [REQUEST_TYPE[t].label, averageResponse(requests.filter((r) => r.type === t))] as [string, number | null])
@@ -240,26 +232,24 @@ export function ReportsPage() {
         </section>
         <section className="card">
           <h2 className="card-title" style={{ marginBottom: 12 }}>
-            حالة الأعضاء
-          </h2>
-          <BarList label="حالة الأعضاء" rows={(Object.keys(ACCOUNT_STATUS) as AccountStatus[]).map((s) => [ACCOUNT_STATUS[s].label, users.filter((u) => u.status === s).length])} />
+            {tr('حالة الأعضاء')}</h2>
+          <BarList label={tr('حالة الأعضاء')} rows={(Object.keys(ACCOUNT_STATUS) as AccountStatus[]).map((s) => [ACCOUNT_STATUS[s].label, users.filter((u) => u.status === s).length])} />
         </section>
       </div>
 
       <section className="card">
         <h2 className="card-title" style={{ marginBottom: 12 }}>
-          أداء المحامين
-        </h2>
+          {tr('أداء المحامين')}</h2>
         <div className="table-wrap">
           <table className="table" style={{ minWidth: 640 }}>
             <thead>
               <tr>
-                <th>المحامي</th>
-                <th>ملفات مسندة</th>
-                <th>مفتوحة</th>
-                <th>مغلقة</th>
-                <th>متوسط زمن الرد</th>
-                <th>وقت العمل المسجّل</th>
+                <th>{tr('المحامي')}</th>
+                <th>{tr('ملفات مسندة')}</th>
+                <th>{tr('مفتوحة')}</th>
+                <th>{tr('مغلقة')}</th>
+                <th>{tr('متوسط زمن الرد')}</th>
+                <th>{tr('وقت العمل المسجّل')}</th>
               </tr>
             </thead>
             <tbody>

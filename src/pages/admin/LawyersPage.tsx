@@ -13,6 +13,7 @@ import { formatBytes, formatDate } from '../../lib/format';
 import { useAction, useLoad } from '../../lib/hooks';
 import { useSettings } from '../../lib/settings';
 import type { Lawyer, LegalRequest, TimeEntry, UserProfile } from '../../lib/types';
+import { tr } from '../../lib/i18n';
 
 const EMPTY: Lawyer = {
   id: '',
@@ -34,14 +35,14 @@ function LawyerEditor({ initial, onSaved, onCancel }: { initial: Lawyer; onSaved
   const toast = useToast();
   const action = useAction();
   const [l, setL] = useState<Lawyer>(initial);
-  const [extra, setExtra] = useState(initial.specialties.filter((s) => !LEGAL_AREAS.includes(s)).join('، '));
+  const [extra, setExtra] = useState(initial.specialties.filter((s) => !LEGAL_AREAS.includes(s)).join(tr('، ')));
   const set = <K extends keyof Lawyer>(k: K, v: Lawyer[K]) => setL((cur) => ({ ...cur, [k]: v }));
   const toggle = (s: string) => set('specialties', l.specialties.includes(s) ? l.specialties.filter((x) => x !== s) : [...l.specialties, s]);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!l.fullName.trim() || !l.licenseNumber.trim()) return action.setError('أدخل الاسم ورقم العضوية في النقابة.');
-    if (l.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(l.email.trim())) return action.setError('صيغة البريد الإلكتروني غير صحيحة.');
+    if (!l.fullName.trim() || !l.licenseNumber.trim()) return action.setError(tr('أدخل الاسم ورقم العضوية في النقابة.'));
+    if (l.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(l.email.trim())) return action.setError(tr('صيغة البريد الإلكتروني غير صحيحة.'));
     const specialties = [
       ...l.specialties.filter((s) => LEGAL_AREAS.includes(s)),
       ...extra
@@ -51,7 +52,7 @@ function LawyerEditor({ initial, onSaved, onCancel }: { initial: Lawyer; onSaved
     ];
     const ok = await action.run(() => saveLawyer({ ...l, fullName: l.fullName.trim(), email: l.email.trim().toLowerCase(), specialties }));
     if (ok) {
-      toast('تم حفظ بيانات المحامي.');
+      toast(tr('تم حفظ بيانات المحامي.'));
       onSaved();
     }
   };
@@ -59,54 +60,50 @@ function LawyerEditor({ initial, onSaved, onCancel }: { initial: Lawyer; onSaved
   return (
     <form className="card stack" style={{ gap: 16 }} onSubmit={submit}>
       <div className="card-header" style={{ marginBottom: 0 }}>
-        <h2 className="card-title">{initial.id ? `تعديل: ${initial.fullName}` : 'إضافة محامٍ'}</h2>
+        <h2 className="card-title">{initial.id ? tr('تعديل: {0}', { 0: initial.fullName }) : tr('إضافة محامٍ')}</h2>
         <button type="button" className="btn btn-ghost btn-sm" onClick={onCancel}>
-          إغلاق
-        </button>
+          {tr('إغلاق')}</button>
       </div>
       {action.error && <Alert kind="danger">{action.error}</Alert>}
       <div className="form-grid">
-        <Field label="الاسم الكامل" htmlFor="lname" required>
+        <Field label={tr('الاسم الكامل')} htmlFor="lname" required>
           <input id="lname" className="input" value={l.fullName} onChange={(e) => set('fullName', e.target.value)} />
         </Field>
-        <Field label="رقم العضوية في نقابة المحامين" htmlFor="llic" required>
+        <Field label={tr('رقم العضوية في نقابة المحامين')} htmlFor="llic" required>
           <input id="llic" className="input latin" value={l.licenseNumber} onChange={(e) => set('licenseNumber', e.target.value)} />
         </Field>
-        <Field label="الهاتف المهني" htmlFor="lphone">
+        <Field label={tr('الهاتف المهني')} htmlFor="lphone">
           <input id="lphone" className="input ltr" value={l.phone} onChange={(e) => set('phone', e.target.value)} />
         </Field>
-        <Field label="البريد الإلكتروني المهني" htmlFor="lemail" hint="يُستخدم لإنشاء حساب الدخول.">
+        <Field label={tr('البريد الإلكتروني المهني')} htmlFor="lemail" hint={tr('يُستخدم لإنشاء حساب الدخول.')}>
           <input id="lemail" type="email" className="input ltr" value={l.email} disabled={Boolean(initial.linkedUid)} onChange={(e) => set('email', e.target.value)} />
         </Field>
       </div>
       <fieldset className="stack" style={{ gap: 8, border: 0, padding: 0, margin: 0 }}>
-        <legend className="field-label">التخصصات</legend>
+        <legend className="field-label">{tr('التخصصات')}</legend>
         <div className="radio-cards">
           {LEGAL_AREAS.map((s) => (
             <label key={s} className="radio-card">
               <input type="checkbox" checked={l.specialties.includes(s)} onChange={() => toggle(s)} />
-              {s}
+              {tr(s)}
             </label>
           ))}
         </div>
-        <Field label="تخصصات أخرى (افصل بفاصلة)" htmlFor="lextra">
+        <Field label={tr('تخصصات أخرى (افصل بفاصلة)')} htmlFor="lextra">
           <input id="lextra" className="input" value={extra} onChange={(e) => setExtra(e.target.value)} />
         </Field>
       </fieldset>
-      <Field label="ملاحظات إدارية" htmlFor="lnotes">
+      <Field label={tr('ملاحظات إدارية')} htmlFor="lnotes">
         <textarea id="lnotes" className="textarea" value={l.notes} onChange={(e) => set('notes', e.target.value)} />
       </Field>
       <label className="check">
         <input type="checkbox" checked={l.active} onChange={(e) => set('active', e.target.checked)} />
-        نشط ويمكن إسناد ملفات جديدة إليه
-      </label>
+        {tr('نشط ويمكن إسناد ملفات جديدة إليه')}</label>
       <div className="row">
         <button type="submit" className="btn btn-primary" disabled={action.busy}>
-          حفظ
-        </button>
+          {tr('حفظ')}</button>
         <button type="button" className="btn btn-ghost" onClick={onCancel}>
-          إلغاء
-        </button>
+          {tr('إلغاء')}</button>
       </div>
     </form>
   );
@@ -141,8 +138,8 @@ function LawyerCard({
     if (res) {
       setLoginInfo(
         res.tempPassword
-          ? `تم إنشاء الحساب (تجريبي). كلمة المرور المؤقتة: ${res.tempPassword}`
-          : `تم إنشاء الحساب وأرسلنا رابط تعيين كلمة المرور إلى ${lawyer.email}.`,
+          ? tr('تم إنشاء الحساب (تجريبي). كلمة المرور المؤقتة: {0}', { 0: res.tempPassword })
+          : tr('تم إنشاء الحساب وأرسلنا رابط تعيين كلمة المرور إلى {0}.', { 0: lawyer.email }),
       );
       onChange();
     }
@@ -163,7 +160,7 @@ function LawyerCard({
     });
     if (ok) {
       setFile(null);
-      toast('تم رفع المستند.');
+      toast(tr('تم رفع المستند.'));
       onChange();
     }
   };
@@ -182,63 +179,63 @@ function LawyerCard({
         <div>
           <h2 style={{ fontSize: 18 }}>{lawyer.fullName}</h2>
           <p className="xsmall muted">
-            نقابة: <span className="latin">{lawyer.licenseNumber}</span> · {lawyer.specialties.join('، ') || '—'}
+            {tr('نقابة: ')}<span className="latin">{lawyer.licenseNumber}</span> · {lawyer.specialties.map((s) => tr(s)).join(tr('، ')) || '—'}
           </p>
         </div>
         <div className="row" style={{ gap: 6 }}>
-          {lawyer.licenseVerified ? <Badge tone="green">الترخيص متحقَّق منه</Badge> : <Badge tone="amber">بانتظار التحقق</Badge>}
-          {!lawyer.active && <Badge tone="gray">غير نشط</Badge>}
+          {lawyer.licenseVerified ? <Badge tone="green">{tr('الترخيص متحقَّق منه')}</Badge> : <Badge tone="amber">{tr('بانتظار التحقق')}</Badge>}
+          {!lawyer.active && <Badge tone="gray">{tr('غير نشط')}</Badge>}
         </div>
       </div>
 
       <div className="mini-stats">
         <div>
           <strong>{open.length}</strong>
-          <span>مفتوحة</span>
+          <span>{tr('مفتوحة')}</span>
         </div>
         <div>
           <strong>{files.length - open.length}</strong>
-          <span>مغلقة</span>
+          <span>{tr('مغلقة')}</span>
         </div>
         <div>
-          <strong>{avgHours === null ? '—' : `${avgHours} س`}</strong>
-          <span>متوسط الرد</span>
+          <strong>{avgHours === null ? '—' : tr('{0} س', { 0: avgHours })}</strong>
+          <span>{tr('متوسط الرد')}</span>
         </div>
         <div>
           <strong>{formatMinutes(totalMinutes(time))}</strong>
-          <span>وقت مسجّل</span>
+          <span>{tr('وقت مسجّل')}</span>
         </div>
       </div>
 
       <dl className="kv">
-        <dt>التواصل</dt>
-        <dd className="ltr" style={{ textAlign: 'right' }}>
+        <dt>{tr('التواصل')}</dt>
+        <dd className="ltr align-page-start">
           {[lawyer.phone, lawyer.email].filter(Boolean).join(' · ') || '—'}
         </dd>
-        <dt>حساب الدخول</dt>
+        <dt>{tr('حساب الدخول')}</dt>
         <dd>
           {account ? (
             <>
               <AccountStatusBadge status={account.status} />{' '}
               <button type="button" className="btn btn-ghost btn-sm" disabled={action.busy} onClick={toggleLogin}>
-                {account.status === 'active' ? 'إيقاف الدخول' : 'إعادة التفعيل'}
+                {account.status === 'active' ? tr('إيقاف الدخول') : tr('إعادة التفعيل')}
               </button>
             </>
           ) : (
-            <span className="muted">لا يوجد</span>
+            <span className="muted">{tr('لا يوجد')}</span>
           )}
         </dd>
         {lawyer.notes && (
           <>
-            <dt>ملاحظات</dt>
-            <dd>{lawyer.notes}</dd>
+            <dt>{tr('ملاحظات')}</dt>
+            <dd dir="auto">{lawyer.notes}</dd>
           </>
         )}
       </dl>
 
       {lawyer.documents.length > 0 && (
         <div>
-          <p className="field-label">مستندات التحقق من الترخيص</p>
+          <p className="field-label">{tr('مستندات التحقق من الترخيص')}</p>
           {lawyer.documents.map((d) => (
             <div key={d.path} className="file-row">
               <Icon name="fileText" size={18} />
@@ -256,8 +253,7 @@ function LawyerCard({
                   }
                 }}
               >
-                عرض
-              </button>
+                {tr('عرض')}</button>
             </div>
           ))}
         </div>
@@ -269,34 +265,29 @@ function LawyerCard({
       <div className="row" style={{ gap: 8 }}>
         <button type="button" className="btn btn-outline btn-sm" onClick={onEdit}>
           <Icon name="edit" size={16} />
-          تعديل
-        </button>
+          {tr('تعديل')}</button>
         {!lawyer.linkedUid && (
-          <button type="button" className="btn btn-primary btn-sm" disabled={action.busy || !lawyer.email} onClick={createLogin} title={lawyer.email ? '' : 'أضف البريد أولاً'}>
+          <button type="button" className="btn btn-primary btn-sm" disabled={action.busy || !lawyer.email} onClick={createLogin} title={lawyer.email ? '' : tr('أضف البريد أولاً')}>
             <Icon name="lock" size={16} />
-            إنشاء حساب دخول
-          </button>
+            {tr('إنشاء حساب دخول')}</button>
         )}
         <button type="button" className="btn btn-ghost btn-sm" disabled={action.busy} onClick={() => verify(!lawyer.licenseVerified)}>
-          {lawyer.licenseVerified ? 'إلغاء التحقق' : 'تأكيد التحقق من الترخيص'}
+          {lawyer.licenseVerified ? tr('إلغاء التحقق') : tr('تأكيد التحقق من الترخيص')}
         </button>
         <Link to={`/admin/requests?scope=all&lawyer=${lawyer.id}`} className="btn btn-ghost btn-sm">
-          الملفات المسندة ({files.length})
-        </Link>
+          {tr('الملفات المسندة ({0})', { 0: files.length })}</Link>
       </div>
 
       {features.uploads ? (
         <form className="row" onSubmit={upload}>
           <label htmlFor={`ld-${lawyer.id}`} className="sr-only">
-            مستند تحقق
-          </label>
+            {tr('مستند تحقق')}</label>
           <input id={`ld-${lawyer.id}`} type="file" className="input grow" accept={ACCEPTED_FILE_TYPES} onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
           <button type="submit" className="btn btn-outline btn-sm" disabled={!file || action.busy}>
-            رفع مستند تحقق
-          </button>
+            {tr('رفع مستند تحقق')}</button>
         </form>
       ) : (
-        <p className="hint">رفع مستندات التحقق (بطاقة النقابة / شهادة مزاولة) يتطلب تفعيل التخزين في Firebase.</p>
+        <p className="hint">{tr('رفع مستندات التحقق (بطاقة النقابة / شهادة مزاولة) يتطلب تفعيل التخزين في Firebase.')}</p>
       )}
     </article>
   );
@@ -316,13 +307,12 @@ export function LawyersPage() {
     <>
       <div className="page-head">
         <div>
-          <h1>المحامون</h1>
-          <p>شبكة المحامين: بيانات الترخيص والتخصص والتواصل، والتحقق من الترخيص، وحسابات الدخول، والملفات المسندة والأداء.</p>
+          <h1>{tr('المحامون')}</h1>
+          <p>{tr('شبكة المحامين: بيانات الترخيص والتخصص والتواصل، والتحقق من الترخيص، وحسابات الدخول، والملفات المسندة والأداء.')}</p>
         </div>
         <button type="button" className="btn btn-primary" onClick={() => setEditing({ ...EMPTY })}>
           <Icon name="plus" size={18} />
-          إضافة محامٍ
-        </button>
+          {tr('إضافة محامٍ')}</button>
       </div>
 
       {editing && (
@@ -339,7 +329,7 @@ export function LawyersPage() {
 
       {data.lawyers.length === 0 ? (
         <section className="card">
-          <Empty icon="briefcase">لم تتم إضافة محامين بعد.</Empty>
+          <Empty icon="briefcase">{tr('لم تتم إضافة محامين بعد.')}</Empty>
         </section>
       ) : (
         <div className="cards-2">

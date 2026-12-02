@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Logo } from '../../components/Logo';
 import { signOut } from '../../lib/api/account';
+import { tr } from '../../lib/i18n';
 
 function CenteredCard({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -21,11 +22,10 @@ function CenteredCard({ title, children }: { title: string; children: ReactNode 
 
 export function NotFoundPage() {
   return (
-    <CenteredCard title="الصفحة غير موجودة">
-      <p className="muted">ربما تم نقل الصفحة أو أن الرابط غير صحيح.</p>
+    <CenteredCard title={tr('الصفحة غير موجودة')}>
+      <p className="muted">{tr('ربما تم نقل الصفحة أو أن الرابط غير صحيح.')}</p>
       <Link to="/" className="btn btn-primary">
-        العودة إلى الرئيسية
-      </Link>
+        {tr('العودة إلى الرئيسية')}</Link>
     </CenteredCard>
   );
 }
@@ -33,8 +33,8 @@ export function NotFoundPage() {
 export function MissingProfile() {
   const navigate = useNavigate();
   return (
-    <CenteredCard title="لم نجد ملف حسابك">
-      <p className="muted">تم تسجيل الدخول لكن بيانات الحساب غير مكتملة. سجّل الخروج ثم أنشئ حساباً جديداً أو تواصل معنا.</p>
+    <CenteredCard title={tr('لم نجد ملف حسابك')}>
+      <p className="muted">{tr('تم تسجيل الدخول لكن بيانات الحساب غير مكتملة. سجّل الخروج ثم أنشئ حساباً جديداً أو تواصل معنا.')}</p>
       <button
         type="button"
         className="btn btn-primary"
@@ -43,8 +43,7 @@ export function MissingProfile() {
           navigate('/register');
         }}
       >
-        تسجيل الخروج
-      </button>
+        {tr('تسجيل الخروج')}</button>
     </CenteredCard>
   );
 }
@@ -53,8 +52,8 @@ export function MissingProfile() {
 export function AccountBlocked() {
   const navigate = useNavigate();
   return (
-    <CenteredCard title="الحساب موقوف">
-      <p className="muted">تم إيقاف هذا الحساب. تواصل مع إدارة المنصة لمزيد من التفاصيل.</p>
+    <CenteredCard title={tr('الحساب موقوف')}>
+      <p className="muted">{tr('تم إيقاف هذا الحساب. تواصل مع إدارة المنصة لمزيد من التفاصيل.')}</p>
       <button
         type="button"
         className="btn btn-outline"
@@ -63,8 +62,7 @@ export function AccountBlocked() {
           navigate('/');
         }}
       >
-        تسجيل الخروج
-      </button>
+        {tr('تسجيل الخروج')}</button>
     </CenteredCard>
   );
 }

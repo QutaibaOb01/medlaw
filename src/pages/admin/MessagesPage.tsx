@@ -5,11 +5,12 @@ import { closeMessage, listMessages, replyToMessage } from '../../lib/api/conten
 import { formatDateTime } from '../../lib/format';
 import { useAction, useLoad } from '../../lib/hooks';
 import type { ContactMessage, MessageStatus } from '../../lib/types';
+import { tr } from '../../lib/i18n';
 
 const STATUS: Record<MessageStatus, [string, 'amber' | 'green' | 'gray']> = {
-  new: ['جديدة', 'amber'],
-  replied: ['تم الرد', 'green'],
-  closed: ['مغلقة', 'gray'],
+  new: [tr('جديدة'), 'amber'],
+  replied: [tr('تم الرد'), 'green'],
+  closed: [tr('مغلقة'), 'gray'],
 };
 
 function MessageCard({ m, onDone }: { m: ContactMessage; onDone: () => void }) {
@@ -17,13 +18,13 @@ function MessageCard({ m, onDone }: { m: ContactMessage; onDone: () => void }) {
   const action = useAction();
   const [reply, setReply] = useState(m.reply);
   const send = async () => {
-    if (!reply.trim()) return action.setError('اكتب الرد.');
+    if (!reply.trim()) return action.setError(tr('اكتب الرد.'));
     const ok = await action.run(async () => {
       await replyToMessage(m, reply);
       return true;
     });
     if (ok) {
-      toast(m.uid ? 'تم حفظ الرد وإشعار العضو.' : 'تم حفظ الرد. أرسله للزائر عبر البريد أو الهاتف.');
+      toast(m.uid ? tr('تم حفظ الرد وإشعار العضو.') : tr('تم حفظ الرد. أرسله للزائر عبر البريد أو الهاتف.'));
       onDone();
     }
   };
@@ -38,9 +39,9 @@ function MessageCard({ m, onDone }: { m: ContactMessage; onDone: () => void }) {
     <article className="card stack" style={{ gap: 10 }}>
       <div className="row row-between">
         <div>
-          <p className="bold">{m.subject || '(بدون موضوع)'}</p>
+          <p className="bold">{m.subject ? tr(m.subject) : tr('(بدون موضوع)')}</p>
           <p className="xsmall muted">
-            {m.kind === 'support' ? 'دعم عضو' : 'نموذج تواصل'} · {formatDateTime(m.createdAt)}
+            {m.kind === 'support' ? tr('دعم عضو') : tr('نموذج تواصل')} · {formatDateTime(m.createdAt)}
           </p>
         </div>
         <Badge tone={STATUS[m.status][1]}>{STATUS[m.status][0]}</Badge>
@@ -59,27 +60,25 @@ function MessageCard({ m, onDone }: { m: ContactMessage; onDone: () => void }) {
           </>
         )}
       </p>
-      <p className="pre-line text-2" style={{ lineHeight: 1.8 }}>
+      <p dir="auto" className="pre-line text-2" style={{ lineHeight: 1.8 }}>
         {m.message}
       </p>
       {action.error && <Alert kind="danger">{action.error}</Alert>}
       {m.status !== 'closed' && (
         <>
           <label htmlFor={`rep-${m.id}`} className="field-label">
-            الرد
-          </label>
+            {tr('الرد')}</label>
           <textarea id={`rep-${m.id}`} className="textarea" style={{ minHeight: 80 }} value={reply} onChange={(e) => setReply(e.target.value)} />
           <div className="row">
             <button type="button" className="btn btn-primary btn-sm" disabled={action.busy} onClick={send}>
-              {m.status === 'replied' ? 'تحديث الرد' : 'حفظ الرد'}
+              {m.status === 'replied' ? tr('تحديث الرد') : tr('حفظ الرد')}
             </button>
             <button type="button" className="btn btn-ghost btn-sm" disabled={action.busy} onClick={close}>
-              إغلاق المحادثة
-            </button>
+              {tr('إغلاق المحادثة')}</button>
           </div>
         </>
       )}
-      {m.status === 'closed' && m.reply && <p className="small text-2">الرد: {m.reply}</p>}
+      {m.status === 'closed' && m.reply && <p className="small text-2">{tr('الرد: {0}', { 0: m.reply })}</p>}
     </article>
   );
 }
@@ -96,20 +95,20 @@ export function MessagesPage() {
     <>
       <div className="page-head">
         <div>
-          <h1>الرسائل والدعم</h1>
-          <p>رسائل نموذج "تواصل معنا" وطلبات الدعم الفني والإداري من الأعضاء.</p>
+          <h1>{tr('الرسائل والدعم')}</h1>
+          <p>{tr('رسائل نموذج "تواصل معنا" وطلبات الدعم الفني والإداري من الأعضاء.')}</p>
         </div>
       </div>
-      <div className="pills" role="group" aria-label="الحالة">
+      <div className="pills" role="group" aria-label={tr('الحالة')}>
         {(['new', 'replied', 'closed', 'all'] as const).map((s) => (
           <button key={s} type="button" className="pill" aria-pressed={status === s} onClick={() => setStatus(s)}>
-            {s === 'all' ? 'الكل' : STATUS[s][0]} ({s === 'all' ? data.length : data.filter((m) => m.status === s).length})
+            {s === 'all' ? tr('الكل') : STATUS[s][0]} ({s === 'all' ? data.length : data.filter((m) => m.status === s).length})
           </button>
         ))}
       </div>
       {rows.length === 0 ? (
         <section className="card">
-          <Empty icon="inbox">لا توجد رسائل.</Empty>
+          <Empty icon="inbox">{tr('لا توجد رسائل.')}</Empty>
         </section>
       ) : (
         <div className="cards-2">

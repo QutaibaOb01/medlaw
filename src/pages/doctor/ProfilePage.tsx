@@ -7,6 +7,7 @@ import { INSURANCE_STATUS, PRACTICE_TYPE, SPECIALTIES } from '../../lib/constant
 import { formatDate, normaliseJordanPhone } from '../../lib/format';
 import { useAction } from '../../lib/hooks';
 import type { InsuranceStatus, PracticeType } from '../../lib/types';
+import { tr } from '../../lib/i18n';
 
 export function ProfilePage() {
   const { profile, refreshProfile } = useAuth();
@@ -29,23 +30,23 @@ export function ProfilePage() {
   const save = async (e: FormEvent) => {
     e.preventDefault();
     const phone = normaliseJordanPhone(form.phone);
-    if (!phone) return setError('رقم الهاتف غير صحيح.');
-    if (form.fullName.trim().length < 5) return setError('أدخل الاسم الكامل.');
+    if (!phone) return setError(tr('رقم الهاتف غير صحيح.'));
+    if (form.fullName.trim().length < 5) return setError(tr('أدخل الاسم الكامل.'));
     const ok = await run(async () => {
       await updateOwnProfile(profile, { ...form, phone, fullName: form.fullName.trim() });
       await refreshProfile();
       return true;
     });
-    if (ok) toast('تم حفظ التعديلات.');
+    if (ok) toast(tr('تم حفظ التعديلات.'));
   };
 
   return (
     <>
       <div className="page-head">
         <div>
-          <h1>ملفي المهني</h1>
+          <h1>{tr('ملفي المهني')}</h1>
           <p>
-            حالة الحساب: <AccountStatusBadge status={profile.status} /> · عضو منذ {formatDate(profile.createdAt)}
+            {tr('حالة الحساب: ')}<AccountStatusBadge status={profile.status} /> {tr(' · عضو منذ {0}', { 0: formatDate(profile.createdAt) })}
           </p>
         </div>
       </div>
@@ -53,38 +54,40 @@ export function ProfilePage() {
       <form className="card stack" style={{ gap: 20, maxWidth: 880 }} onSubmit={save} noValidate>
         {error && <Alert kind="danger">{error}</Alert>}
         <div className="form-grid">
-          <Field label="الاسم الكامل" htmlFor="fullName" required>
+          <Field label={tr('الاسم الكامل')} htmlFor="fullName" required>
             <input id="fullName" className="input" value={form.fullName} onChange={(e) => set('fullName', e.target.value)} />
           </Field>
           <Field
-            label="رقم الهاتف"
+            label={tr('رقم الهاتف')}
             htmlFor="phone"
             required
-            hint={profile.phoneVerified ? 'موثّق ✓' : features.phoneOtp ? 'غير موثّق' : 'سيتم التحقق منه لاحقاً'}
+            hint={profile.phoneVerified ? tr('موثّق ✓') : features.phoneOtp ? tr('غير موثّق') : tr('سيتم التحقق منه لاحقاً')}
           >
             <input id="phone" className="input ltr" type="tel" value={form.phone} onChange={(e) => set('phone', e.target.value)} />
           </Field>
-          <Field label="البريد الإلكتروني" htmlFor="email" hint="لا يمكن تغييره من هنا.">
+          <Field label={tr('البريد الإلكتروني')} htmlFor="email" hint={tr('لا يمكن تغييره من هنا.')}>
             <input id="email" className="input ltr" value={profile.email} disabled />
           </Field>
-          <Field label="رقم مزاولة المهنة" htmlFor="license" hint="لتعديله تواصل مع الإدارة.">
+          <Field label={tr('رقم مزاولة المهنة')} htmlFor="license" hint={tr('لتعديله تواصل مع الإدارة.')}>
             <input id="license" className="input ltr" value={profile.licenseNumber} disabled />
           </Field>
-          <Field label="تاريخ انتهاء الترخيص" htmlFor="licenseExpiry">
+          <Field label={tr('تاريخ انتهاء الترخيص')} htmlFor="licenseExpiry">
             <input id="licenseExpiry" className="input" type="date" value={form.licenseExpiry} onChange={(e) => set('licenseExpiry', e.target.value)} />
           </Field>
-          <Field label="التخصص" htmlFor="specialty">
+          <Field label={tr('التخصص')} htmlFor="specialty">
             <select id="specialty" className="select" value={form.specialty} onChange={(e) => set('specialty', e.target.value)}>
               {!SPECIALTIES.includes(form.specialty) && form.specialty && <option>{form.specialty}</option>}
               {SPECIALTIES.map((s) => (
-                <option key={s}>{s}</option>
+                <option key={s} value={s}>
+                  {tr(s)}
+                </option>
               ))}
             </select>
           </Field>
-          <Field label="مكان العمل" htmlFor="workplace">
+          <Field label={tr('مكان العمل')} htmlFor="workplace">
             <input id="workplace" className="input" value={form.workplace} onChange={(e) => set('workplace', e.target.value)} />
           </Field>
-          <Field label="نوع الممارسة" htmlFor="practiceType">
+          <Field label={tr('نوع الممارسة')} htmlFor="practiceType">
             <select id="practiceType" className="select" value={form.practiceType} onChange={(e) => set('practiceType', e.target.value as PracticeType)}>
               {(Object.keys(PRACTICE_TYPE) as PracticeType[]).map((p) => (
                 <option key={p} value={p}>
@@ -93,7 +96,7 @@ export function ProfilePage() {
               ))}
             </select>
           </Field>
-          <Field label="حالة التأمين" htmlFor="insuranceStatus">
+          <Field label={tr('حالة التأمين')} htmlFor="insuranceStatus">
             <select
               id="insuranceStatus"
               className="select"
@@ -108,17 +111,17 @@ export function ProfilePage() {
             </select>
           </Field>
           {form.insuranceStatus !== 'none' && (
-            <Field label="تاريخ انتهاء التأمين" htmlFor="insuranceExpiry">
+            <Field label={tr('تاريخ انتهاء التأمين')} htmlFor="insuranceExpiry">
               <input id="insuranceExpiry" className="input" type="date" value={form.insuranceExpiry} onChange={(e) => set('insuranceExpiry', e.target.value)} />
             </Field>
           )}
-          <Field label="الرقم الوطني أو رقم تعريف مهني" htmlFor="nationalId">
+          <Field label={tr('الرقم الوطني أو رقم تعريف مهني')} htmlFor="nationalId">
             <input id="nationalId" className="input ltr" value={form.nationalId} onChange={(e) => set('nationalId', e.target.value)} />
           </Field>
         </div>
         <div className="form-actions">
           <button type="submit" className="btn btn-primary" disabled={busy}>
-            {busy ? 'جارٍ الحفظ…' : 'حفظ التعديلات'}
+            {busy ? tr('جارٍ الحفظ…') : tr('حفظ التعديلات')}
           </button>
         </div>
       </form>

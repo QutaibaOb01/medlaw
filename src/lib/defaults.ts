@@ -27,6 +27,19 @@ export const DEFAULT_PACKAGES: Package[] = [
     ],
     coveredStages: [],
     cycles: ['monthly', 'annual'],
+    en: {
+      tagline: 'Essential protection for the physician',
+      features: [
+        'Account and professional profile',
+        'Two legal consultations per year',
+        'Electronic legal file',
+        'Review of one legal document per year',
+        '10% discount on additional legal services not covered',
+        'Notifications about your files and requests',
+        'Access to the legal and awareness library',
+      ],
+      coveredStages: [],
+    },
     highlighted: false,
     active: true,
     order: 1,
@@ -54,6 +67,19 @@ export const DEFAULT_PACKAGES: Package[] = [
     ],
     coveredStages: [],
     cycles: ['monthly', 'annual'],
+    en: {
+      tagline: 'For physicians who need closer follow-up',
+      features: [
+        'Everything in BASIC',
+        '4 legal consultations per year',
+        'Review of 3 documents per year',
+        '20% discount on additional legal services not covered',
+        'Medium priority for your requests',
+        'Administrative follow-up of your legal files',
+        'Access to specialised legal templates and guides',
+      ],
+      coveredStages: [],
+    },
     highlighted: true,
     active: true,
     order: 2,
@@ -81,6 +107,19 @@ export const DEFAULT_PACKAGES: Package[] = [
     ],
     coveredStages: [],
     cycles: ['monthly', 'annual'],
+    en: {
+      tagline: 'Extended protection with high priority',
+      features: [
+        'Everything in PLUS',
+        '8 legal consultations per year',
+        'Review of 6 documents per year',
+        '30% discount on additional legal services not covered',
+        'High priority when receiving requests',
+        'Extended administrative follow-up of your files',
+        'Specialised consultation session within the package rules',
+      ],
+      coveredStages: [],
+    },
     highlighted: false,
     active: true,
     order: 3,
@@ -89,6 +128,7 @@ export const DEFAULT_PACKAGES: Package[] = [
 ];
 
 const DRAFT = 'مسودة أولية — يجب مراجعتها واعتمادها من محامٍ قبل الإطلاق.';
+const DRAFT_EN = 'Initial draft — must be reviewed and approved by a lawyer before launch.';
 
 export const DEFAULT_SETTINGS: SiteSettings = {
   id: 'site',
@@ -178,5 +218,85 @@ export const DEFAULT_SETTINGS: SiteSettings = {
       a: 'نعم وفق سياسة الاسترداد المنشورة في المنصة، ويُقدَّم الطلب من صفحة العضوية في حسابك.',
     },
   ],
+  en: {
+    companyName: 'MedLaw',
+    address: 'Amman, Jordan',
+    bankTransferInfo: '',
+    privacyPolicy: `${DRAFT_EN}
+
+1. Data we collect: your account and professional profile, and the requests and documents you upload.
+2. Purpose: providing membership and legal services, managing files and communicating with you.
+3. Sensitivity: health and legal data are treated as sensitive personal data under the Jordanian Personal Data Protection Law No. 24 of 2023.
+4. Access: only you, authorised administrators and the assigned lawyer (after the conflict-of-interest check) can see your file.
+5. We never use patient data or medical files for marketing, training or any other unauthorised purpose.
+6. Retention: data is kept only as long as needed for its purpose and our legal obligations.
+7. Breaches: we follow a procedure to handle any breach or leak and notify those affected and the competent authorities as required by law.
+8. Your rights: you can ask to access or correct your data by contacting us.`,
+    terms: `${DRAFT_EN}
+
+1. MedLaw is a platform for managing memberships and legal services; legal services are provided by independent licensed Jordanian lawyers under the required agreements and powers of attorney.
+2. The platform does not guarantee the outcome of any case.
+3. Membership does not cover compensation, fines, court fees, expert fees or expenses not expressly included in the package.
+4. Membership does not cover incidents that occurred before subscribing, except with special approval and a separate agreement.
+5. The litigation stages covered by each package are set out on the packages page and in the membership agreement.
+6. Notifying an insurer, the insurance fund or any competent authority must not be delayed because of the platform's procedures.
+7. The package discount applies only to additional services not already covered.
+8. Membership is activated after the physician's data is reviewed and payment is confirmed, and its benefits stop when the subscription ends.
+9. Membership fees collected by the platform are separate from lawyers' fees and from case fees and expenses.`,
+    legal: {
+      registrationConsent:
+        'I agree to the Privacy Policy and the Terms & Conditions, and to the processing of my professional data to provide the service under the Jordanian Personal Data Protection Law.',
+      consultationDefinition:
+        'A consultation is a legal answer to one specific question or problem, given in writing or in a session of up to 30 minutes depending on the package. It does not include drafting contracts or representation before any authority.',
+      defenseTerms:
+        'I understand that the platform does not guarantee the outcome of the case, that membership does not cover compensation, fines, court fees or expert fees, and that the file is accepted only after the conflict-of-interest check and confirmation that the membership is valid.',
+      insuranceNotice:
+        'If you have professional liability insurance or a medical insurance fund subscription, do not delay notifying them or any competent authority because of the platform\'s procedures.',
+      urgentDisclaimer:
+        'This report is not a substitute for calling emergency services or the official authorities, and it does not stop any legal deadline. Keep to the deadlines in any notice you received.',
+      paymentTerms:
+        'By paying you agree to the Terms & Conditions. Membership does not cover compensation, fines or court fees, and the discount applies only to additional services not covered.',
+      refundPolicy: `${DRAFT_EN}\nMembership fees can be refunded within 14 days of payment if no service has been used. Fees are not refunded once a consultation, a review or a defense file has been used.`,
+      educationalDisclaimer: 'Educational content in the Knowledge Center is not personal legal advice.',
+      footerDisclaimer: 'Legal services are provided by independent licensed lawyers; educational content is not legal advice.',
+      invoiceNote: 'This invoice covers platform membership fees only and does not include lawyers\' fees or any case fees and expenses.',
+      packagesNote:
+        'The discount applies only to additional services not covered. Membership does not cover compensation, fines or court fees, and does not guarantee the outcome of any case.',
+    },
+    faq: [
+      {
+        q: 'Does MedLaw guarantee the outcome of a case?',
+        a: 'No. A licensed, specialised lawyer defends you in line with the law and your interests, but no one can guarantee the outcome of a case.',
+      },
+      {
+        q: 'Does membership cover compensation, fines or court fees?',
+        a: 'No. Membership does not cover compensation, fines, court fees, expert fees or expenses not expressly included in the package.',
+      },
+      {
+        q: 'Are incidents that happened before I subscribed covered?',
+        a: 'Membership does not cover incidents before subscribing, except with special approval and a separate agreement.',
+      },
+      {
+        q: 'What is the difference between a consultation and a document review?',
+        a: 'A consultation is a legal answer to a specific question or problem, in writing or by video session depending on your package. A review is the examination of a document you upload (a contract, consent form or clinic policy), returned with comments or a revised version.',
+      },
+      {
+        q: 'Who can see my file and documents?',
+        a: 'Only you, authorised administrators and the lawyer assigned to your file — after the conflict-of-interest check and, where needed, the signing of the power of attorney.',
+      },
+      {
+        q: 'How do I pay?',
+        a: 'Online with PayPal, or by CliQ or bank transfer. Membership is activated after your data is reviewed and the payment is confirmed.',
+      },
+      {
+        q: 'What if I use up my consultations?',
+        a: 'You can request the service as an additional service at your package discount, or upgrade your package at any time from your account.',
+      },
+      {
+        q: 'Can I cancel and get a refund?',
+        a: 'Yes, according to the refund policy published on the platform; you can submit the request from the membership page in your account.',
+      },
+    ],
+  },
   updatedAt: 0,
 };

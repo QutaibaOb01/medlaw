@@ -12,6 +12,7 @@ import { formatDate, formatDateTime, formatJod } from '../../lib/format';
 import { useAction, useLoad } from '../../lib/hooks';
 import { useSettings } from '../../lib/settings';
 import type { AccountStatus, BillingCycle, InsuranceStatus, PracticeType, UserProfile } from '../../lib/types';
+import { tr } from '../../lib/i18n';
 
 type Tab = 'requests' | 'events' | 'messages' | 'payments';
 
@@ -38,7 +39,7 @@ function EditProfile({ user, onSaved, onCancel }: { user: UserProfile; onSaved: 
       return true;
     });
     if (ok) {
-      toast('تم تعديل البيانات وتسجيل التعديل.');
+      toast(tr('تم تعديل البيانات وتسجيل التعديل.'));
       onSaved();
     }
   };
@@ -46,16 +47,16 @@ function EditProfile({ user, onSaved, onCancel }: { user: UserProfile; onSaved: 
     <form className="stack" style={{ gap: 14 }} onSubmit={submit}>
       {action.error && <Alert kind="danger">{action.error}</Alert>}
       <div className="form-grid">
-        <Field label="الاسم الكامل" htmlFor="efn">
+        <Field label={tr('الاسم الكامل')} htmlFor="efn">
           <input id="efn" className="input" value={f.fullName} onChange={(e) => set('fullName', e.target.value)} />
         </Field>
-        <Field label="الهاتف" htmlFor="eph">
+        <Field label={tr('الهاتف')} htmlFor="eph">
           <input id="eph" className="input ltr" value={f.phone} onChange={(e) => set('phone', e.target.value)} />
         </Field>
-        <Field label="الرقم الوطني / التعريفي" htmlFor="enid">
+        <Field label={tr('الرقم الوطني / التعريفي')} htmlFor="enid">
           <input id="enid" className="input" value={f.nationalId} onChange={(e) => set('nationalId', e.target.value)} />
         </Field>
-        <Field label="التخصص" htmlFor="esp">
+        <Field label={tr('التخصص')} htmlFor="esp">
           <input id="esp" className="input" list="specialties" value={f.specialty} onChange={(e) => set('specialty', e.target.value)} />
           <datalist id="specialties">
             {SPECIALTIES.map((s) => (
@@ -63,16 +64,16 @@ function EditProfile({ user, onSaved, onCancel }: { user: UserProfile; onSaved: 
             ))}
           </datalist>
         </Field>
-        <Field label="رقم مزاولة المهنة" htmlFor="elic">
+        <Field label={tr('رقم مزاولة المهنة')} htmlFor="elic">
           <input id="elic" className="input latin" value={f.licenseNumber} onChange={(e) => set('licenseNumber', e.target.value)} />
         </Field>
-        <Field label="انتهاء الترخيص" htmlFor="elexp">
+        <Field label={tr('انتهاء الترخيص')} htmlFor="elexp">
           <input id="elexp" type="date" className="input" value={f.licenseExpiry} onChange={(e) => set('licenseExpiry', e.target.value)} />
         </Field>
-        <Field label="مكان العمل" htmlFor="ewp">
+        <Field label={tr('مكان العمل')} htmlFor="ewp">
           <input id="ewp" className="input" value={f.workplace} onChange={(e) => set('workplace', e.target.value)} />
         </Field>
-        <Field label="نوع الممارسة" htmlFor="ept">
+        <Field label={tr('نوع الممارسة')} htmlFor="ept">
           <select id="ept" className="select" value={f.practiceType} onChange={(e) => set('practiceType', e.target.value as PracticeType)}>
             {(Object.keys(PRACTICE_TYPE) as PracticeType[]).map((k) => (
               <option key={k} value={k}>
@@ -81,7 +82,7 @@ function EditProfile({ user, onSaved, onCancel }: { user: UserProfile; onSaved: 
             ))}
           </select>
         </Field>
-        <Field label="التأمين" htmlFor="eins">
+        <Field label={tr('التأمين')} htmlFor="eins">
           <select id="eins" className="select" value={f.insuranceStatus} onChange={(e) => set('insuranceStatus', e.target.value as InsuranceStatus)}>
             {(Object.keys(INSURANCE_STATUS) as InsuranceStatus[]).map((k) => (
               <option key={k} value={k}>
@@ -90,17 +91,15 @@ function EditProfile({ user, onSaved, onCancel }: { user: UserProfile; onSaved: 
             ))}
           </select>
         </Field>
-        <Field label="انتهاء التأمين" htmlFor="eiexp">
+        <Field label={tr('انتهاء التأمين')} htmlFor="eiexp">
           <input id="eiexp" type="date" className="input" value={f.insuranceExpiry} onChange={(e) => set('insuranceExpiry', e.target.value)} />
         </Field>
       </div>
       <div className="row">
         <button type="submit" className="btn btn-primary" disabled={action.busy}>
-          حفظ التعديلات
-        </button>
+          {tr('حفظ التعديلات')}</button>
         <button type="button" className="btn btn-ghost" onClick={onCancel}>
-          إلغاء
-        </button>
+          {tr('إلغاء')}</button>
       </div>
     </form>
   );
@@ -137,7 +136,7 @@ export function MemberDetailPage() {
   if (load.loading && !load.data) return <PageLoading />;
   if (load.error || !load.data) return <LoadError message={load.error ?? ''} onRetry={load.reload} />;
   const { user, membership, payments, requests, packages, events, messages } = load.data;
-  if (!user) return <Alert kind="warning">العضو غير موجود.</Alert>;
+  if (!user) return <Alert kind="warning">{tr('العضو غير موجود.')}</Alert>;
 
   const active = isMembershipActive(membership);
   const pkg = packages.find((p) => p.id === (pkgId || packages[0]?.id));
@@ -146,7 +145,7 @@ export function MemberDetailPage() {
 
   const changeStatus = async (status: AccountStatus) => {
     if ((status === 'rejected' || status === 'suspended') && !note.trim()) {
-      setError('اكتب سبباً يظهر للطبيب.');
+      setError(tr('اكتب سبباً يظهر للطبيب.'));
       return;
     }
     const ok = await run(async () => {
@@ -155,7 +154,7 @@ export function MemberDetailPage() {
     });
     if (ok) {
       setNote('');
-      toast('تم تحديث حالة الحساب.');
+      toast(tr('تم تحديث حالة الحساب.'));
       load.reload();
     }
   };
@@ -180,31 +179,31 @@ export function MemberDetailPage() {
       setPayNote('');
       setReference('');
       setCouponCode('');
-      toast('تم تسجيل الدفعة وإصدار الفاتورة وتفعيل العضوية.');
+      toast(tr('تم تسجيل الدفعة وإصدار الفاتورة وتفعيل العضوية.'));
       load.reload();
     }
   };
 
   const info: Array<[string, string]> = [
-    ['البريد الإلكتروني', user.email],
-    ['الهاتف', `${user.phone}${user.phoneVerified ? ' ✓ موثّق' : ' — غير موثّق'}`],
-    ['التخصص', user.specialty],
-    ['رقم مزاولة المهنة', user.licenseNumber],
-    ['انتهاء الترخيص', formatDate(user.licenseExpiry)],
-    ['مكان العمل', user.workplace],
-    ['نوع الممارسة', PRACTICE_TYPE[user.practiceType]],
-    ['التأمين', INSURANCE_STATUS[user.insuranceStatus]],
-    ['انتهاء التأمين', formatDate(user.insuranceExpiry)],
-    ['الرقم الوطني / التعريفي', user.nationalId || '—'],
-    ['تاريخ التسجيل', formatDateTime(user.createdAt)],
-    ['الموافقة الإلكترونية', user.consentAt ? formatDateTime(user.consentAt) : 'أُنشئ من الإدارة'],
+    [tr('البريد الإلكتروني'), user.email],
+    [tr('الهاتف'), `${user.phone}${user.phoneVerified ? tr(' ✓ موثّق') : tr(' — غير موثّق')}`],
+    [tr('التخصص'), tr(user.specialty)],
+    [tr('رقم مزاولة المهنة'), user.licenseNumber],
+    [tr('انتهاء الترخيص'), formatDate(user.licenseExpiry)],
+    [tr('مكان العمل'), user.workplace],
+    [tr('نوع الممارسة'), PRACTICE_TYPE[user.practiceType]],
+    [tr('التأمين'), INSURANCE_STATUS[user.insuranceStatus]],
+    [tr('انتهاء التأمين'), formatDate(user.insuranceExpiry)],
+    [tr('الرقم الوطني / التعريفي'), user.nationalId || '—'],
+    [tr('تاريخ التسجيل'), formatDateTime(user.createdAt)],
+    [tr('الموافقة الإلكترونية'), user.consentAt ? formatDateTime(user.consentAt) : tr('أُنشئ من الإدارة')],
   ];
 
   const tabs: Array<[Tab, string, number]> = [
-    ['requests', 'الطلبات والقضايا', requests.length],
-    ['events', 'المواعيد والإجراءات', events.length],
-    ['messages', 'سجل التواصل', messages.length],
-    ['payments', 'المدفوعات والفواتير', payments.length],
+    ['requests', tr('الطلبات والقضايا'), requests.length],
+    ['events', tr('المواعيد والإجراءات'), events.length],
+    ['messages', tr('سجل التواصل'), messages.length],
+    ['payments', tr('المدفوعات والفواتير'), payments.length],
   ];
 
   const q = pkg ? quote(pkg, effectiveCycle, null, settings.usdRate) : null;
@@ -213,8 +212,7 @@ export function MemberDetailPage() {
     <>
       <Link to="/admin/members" className="back-link">
         <Icon name="arrowRight" size={16} />
-        الأعضاء
-      </Link>
+        {tr('الأعضاء')}</Link>
       <div className="page-head">
         <div>
           <h1>{user.fullName}</h1>
@@ -229,12 +227,11 @@ export function MemberDetailPage() {
         <div className="col-main">
           <section className="card">
             <div className="card-header">
-              <h2 className="card-title">البيانات المهنية</h2>
+              <h2 className="card-title">{tr('البيانات المهنية')}</h2>
               {!editing && (
                 <button type="button" className="btn btn-ghost btn-sm" onClick={() => setEditing(true)}>
                   <Icon name="edit" size={16} />
-                  تعديل
-                </button>
+                  {tr('تعديل')}</button>
               )}
             </div>
             {editing ? (
@@ -260,9 +257,9 @@ export function MemberDetailPage() {
 
           <section className="card">
             <div className="card-header">
-              <h2 className="card-title">الملف القانوني الموحّد</h2>
+              <h2 className="card-title">{tr('الملف القانوني الموحّد')}</h2>
             </div>
-            <div className="pills" role="tablist" aria-label="أقسام الملف">
+            <div className="pills" role="tablist" aria-label={tr('أقسام الملف')}>
               {tabs.map(([t, l, n]) => (
                 <button key={t} type="button" role="tab" className="pill" aria-pressed={tab === t} aria-selected={tab === t} onClick={() => setTab(t)}>
                   {l} ({n})
@@ -272,7 +269,7 @@ export function MemberDetailPage() {
 
             {tab === 'requests' &&
               (requests.length === 0 ? (
-                <p className="muted small">لا توجد طلبات.</p>
+                <p className="muted small">{tr('لا توجد طلبات.')}</p>
               ) : (
                 <div className="table-wrap">
                   <table className="table" style={{ minWidth: 600 }}>
@@ -299,7 +296,7 @@ export function MemberDetailPage() {
 
             {tab === 'events' &&
               (events.length === 0 ? (
-                <p className="muted small">لا توجد مواعيد.</p>
+                <p className="muted small">{tr('لا توجد مواعيد.')}</p>
               ) : (
                 <ul className="list-plain" style={{ gap: 8 }}>
                   {events.map((ev) => (
@@ -312,7 +309,7 @@ export function MemberDetailPage() {
                           {formatDateTime(ev.at)} · <span className="latin">{ev.requestRef}</span> · {ev.createdByName}
                         </p>
                       </div>
-                      <Badge tone={ev.cancelled ? 'gray' : EVENT_KIND[ev.kind].tone}>{ev.cancelled ? 'ملغى' : EVENT_KIND[ev.kind].label}</Badge>
+                      <Badge tone={ev.cancelled ? 'gray' : EVENT_KIND[ev.kind].tone}>{ev.cancelled ? tr('ملغى') : EVENT_KIND[ev.kind].label}</Badge>
                     </li>
                   ))}
                 </ul>
@@ -320,17 +317,17 @@ export function MemberDetailPage() {
 
             {tab === 'messages' &&
               (messages.length === 0 ? (
-                <p className="muted small">لا توجد رسائل دعم من هذا العضو.</p>
+                <p className="muted small">{tr('لا توجد رسائل دعم من هذا العضو.')}</p>
               ) : (
                 <ul className="list-plain" style={{ gap: 8 }}>
                   {messages.map((m) => (
                     <li key={m.id} className="update-item">
                       <div className="row row-between">
-                        <span className="small bold">{m.subject}</span>
+                        <span className="small bold">{tr(m.subject)}</span>
                         <span className="xsmall muted">{formatDateTime(m.createdAt)}</span>
                       </div>
-                      <p className="small pre-line">{m.message}</p>
-                      {m.reply && <p className="small text-2">الرد: {m.reply}</p>}
+                      <p dir="auto" className="small pre-line">{m.message}</p>
+                      {m.reply && <p className="small text-2">{tr('الرد: {0}', { 0: m.reply })}</p>}
                     </li>
                   ))}
                 </ul>
@@ -338,7 +335,7 @@ export function MemberDetailPage() {
 
             {tab === 'payments' &&
               (payments.length === 0 ? (
-                <p className="muted small">لا توجد مدفوعات.</p>
+                <p className="muted small">{tr('لا توجد مدفوعات.')}</p>
               ) : (
                 <div className="table-wrap">
                   <table className="table" style={{ minWidth: 600 }}>
@@ -370,62 +367,56 @@ export function MemberDetailPage() {
 
         <div className="col-side">
           <section className="card stack" style={{ gap: 12 }}>
-            <h2 className="card-title">مراجعة الحساب</h2>
-            <p className="small text-2">تحقّق من رقم مزاولة المهنة وصلاحية الترخيص وتوثيق الهاتف قبل الاعتماد.</p>
-            {!user.phoneVerified && <Alert kind="warning">رقم الهاتف غير موثّق برمز OTP بعد.</Alert>}
-            <Field label="ملاحظة / سبب (يظهر للطبيب عند الرفض أو الإيقاف)" htmlFor="note">
+            <h2 className="card-title">{tr('مراجعة الحساب')}</h2>
+            <p className="small text-2">{tr('تحقّق من رقم مزاولة المهنة وصلاحية الترخيص وتوثيق الهاتف قبل الاعتماد.')}</p>
+            {!user.phoneVerified && <Alert kind="warning">{tr('رقم الهاتف غير موثّق برمز OTP بعد.')}</Alert>}
+            <Field label={tr('ملاحظة / سبب (يظهر للطبيب عند الرفض أو الإيقاف)')} htmlFor="note">
               <input id="note" className="input" value={note} onChange={(e) => setNote(e.target.value)} />
             </Field>
             <div className="row">
               {user.status !== 'active' && (
                 <button type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={() => changeStatus('active')}>
-                  اعتماد الحساب
-                </button>
+                  {tr('اعتماد الحساب')}</button>
               )}
               {user.status === 'pending' && (
                 <button type="button" className="btn btn-outline btn-sm" disabled={busy} onClick={() => changeStatus('rejected')}>
-                  رفض
-                </button>
+                  {tr('رفض')}</button>
               )}
               {user.status === 'active' && (
                 <button type="button" className="btn btn-outline btn-sm" disabled={busy} onClick={() => changeStatus('suspended')}>
-                  حظر / إيقاف مؤقت
-                </button>
+                  {tr('حظر / إيقاف مؤقت')}</button>
               )}
             </div>
           </section>
 
           <section className="card stack" style={{ gap: 12 }}>
-            <h2 className="card-title">العضوية</h2>
+            <h2 className="card-title">{tr('العضوية')}</h2>
             {active ? (
               <>
                 <p className="bold">
                   <span className="latin">{membership.packageCode}</span> · {BILLING_CYCLE[membership.billingCycle]}
                 </p>
                 <p className="small text-2">
-                  سارية حتى {formatDate(membership.endAt)} · استشارات {membership.consultationsUsed}/{membership.consultationsLimit} · مراجعات{' '}
-                  {membership.documentReviewsUsed}/{membership.documentReviewsLimit} · خصم {membership.discountPercent}%
-                </p>
+                  {tr('سارية حتى {0} · استشارات {1}/{2} · مراجعات {3}/{4} · خصم {5}%', { 0: formatDate(membership.endAt), 1: membership.consultationsUsed, 2: membership.consultationsLimit, 3: membership.documentReviewsUsed, 4: membership.documentReviewsLimit, 5: membership.discountPercent })}</p>
                 <button
                   type="button"
                   className="btn btn-ghost btn-sm"
                   style={{ alignSelf: 'flex-start', color: 'var(--danger)' }}
                   disabled={busy}
                   onClick={async () => {
-                    if (!window.confirm('إيقاف العضوية الحالية؟ ستتوقف مزاياها فوراً.')) return;
+                    if (!window.confirm(tr('إيقاف العضوية الحالية؟ ستتوقف مزاياها فوراً.'))) return;
                     await run(() => cancelMembership(user.uid, note.trim()));
                     load.reload();
                   }}
                 >
-                  إيقاف العضوية
-                </button>
+                  {tr('إيقاف العضوية')}</button>
               </>
             ) : (
-              <p className="small muted">{membership ? `منتهية منذ ${formatDate(membership.endAt)}` : 'لا توجد عضوية فعّالة.'}</p>
+              <p className="small muted">{membership ? tr('منتهية منذ {0}', { 0: formatDate(membership.endAt) }) : tr('لا توجد عضوية فعّالة.')}</p>
             )}
             <hr className="divider" />
-            <h3 style={{ fontSize: 15 }}>{active ? 'تجديد / ترقية بدفعة يدوية' : 'تفعيل بدفعة يدوية'}</h3>
-            <Field label="الباقة" htmlFor="pkg">
+            <h3 style={{ fontSize: 15 }}>{active ? tr('تجديد / ترقية بدفعة يدوية') : tr('تفعيل بدفعة يدوية')}</h3>
+            <Field label={tr('الباقة')} htmlFor="pkg">
               <select id="pkg" className="select" value={pkg?.id ?? ''} onChange={(e) => setPkgId(e.target.value)}>
                 {packages.map((p) => (
                   <option key={p.id} value={p.id}>
@@ -434,33 +425,33 @@ export function MemberDetailPage() {
                 ))}
               </select>
             </Field>
-            <div className="segmented" role="group" aria-label="مدة الاشتراك">
+            <div className="segmented" role="group" aria-label={tr('مدة الاشتراك')}>
               {cycles.map((c) => (
                 <button key={c} type="button" aria-pressed={effectiveCycle === c} onClick={() => setCycle(c)}>
                   {BILLING_CYCLE[c]}
                 </button>
               ))}
             </div>
-            <Field label="طريقة الدفع" htmlFor="method">
+            <Field label={tr('طريقة الدفع')} htmlFor="method">
               <select id="method" className="select" value={method} onChange={(e) => setMethod(e.target.value as 'bank_transfer' | 'cliq' | 'cash')}>
-                <option value="bank_transfer">تحويل بنكي</option>
+                <option value="bank_transfer">{tr('تحويل بنكي')}</option>
                 <option value="cliq">CliQ</option>
-                <option value="cash">نقداً</option>
+                <option value="cash">{tr('نقداً')}</option>
               </select>
             </Field>
-            <Field label="مرجع الحوالة / الإيصال" htmlFor="reference">
+            <Field label={tr('مرجع الحوالة / الإيصال')} htmlFor="reference">
               <input id="reference" className="input latin" value={reference} onChange={(e) => setReference(e.target.value)} />
             </Field>
-            <Field label="كود خصم (اختياري)" htmlFor="mcoupon">
+            <Field label={tr('كود خصم (اختياري)')} htmlFor="mcoupon">
               <input id="mcoupon" className="input latin" value={couponCode} onChange={(e) => setCouponCode(e.target.value.toUpperCase())} />
             </Field>
-            <Field label="ملاحظة" htmlFor="payNote">
+            <Field label={tr('ملاحظة')} htmlFor="payNote">
               <input id="payNote" className="input" value={payNote} onChange={(e) => setPayNote(e.target.value)} />
             </Field>
             <button type="button" className="btn btn-primary" disabled={busy || !pkg} onClick={activate}>
-              تسجيل الدفعة وتفعيل العضوية {q && `(${formatJod(q.listPriceJod)}${couponCode ? ' قبل الخصم' : ''})`}
+              {tr('تسجيل الدفعة وتفعيل العضوية {0}', { 0: q && `(${formatJod(q.listPriceJod)}${couponCode ? tr(' قبل الخصم') : ''})` })}
             </button>
-            {user.status !== 'active' && <p className="hint">الحساب لم يُعتمد بعد — اعتمده حتى يتمكن الطبيب من تقديم الطلبات.</p>}
+            {user.status !== 'active' && <p className="hint">{tr('الحساب لم يُعتمد بعد — اعتمده حتى يتمكن الطبيب من تقديم الطلبات.')}</p>}
           </section>
         </div>
       </div>

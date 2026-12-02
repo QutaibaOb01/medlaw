@@ -3,6 +3,7 @@ import { isDemoMode, paypalConfig } from '../config';
 import { randomCode } from '../lib/format';
 import { Icon } from './Icon';
 import { Alert, Spinner } from './ui';
+import { tr } from '../lib/i18n';
 
 /* Minimal typing for the PayPal JS SDK (https://developer.paypal.com/sdk/js/). */
 interface PayPalActions {
@@ -97,7 +98,7 @@ export function PayPalCheckout({
           },
           onError: (err) => {
             console.error(err);
-            setMessage('تعذّر إتمام الدفع عبر PayPal. لم يتم خصم أي مبلغ، حاول مرة أخرى.');
+            setMessage(tr('تعذّر إتمام الدفع عبر PayPal. لم يتم خصم أي مبلغ، حاول مرة أخرى.'));
           },
         });
         buttons = instance;
@@ -114,23 +115,21 @@ export function PayPalCheckout({
     return (
       <button type="button" className="btn btn-block btn-lg" style={{ background: '#FFC439', color: '#111' }} onClick={() => onApproved(`DEMO-${randomCode(10)}`)}>
         <Icon name="card" />
-        الدفع عبر PayPal (محاكاة في النسخة التجريبية)
-      </button>
+        {tr('الدفع عبر PayPal (محاكاة في النسخة التجريبية)')}</button>
     );
   }
 
   if (!paypalConfig.clientId) {
     return (
-      <Alert kind="warning" title="الدفع الإلكتروني عبر PayPal قيد التفعيل">
-        يمكنك حالياً الدفع بالتحويل البنكي، أو التواصل معنا لإتمام الاشتراك.
-      </Alert>
+      <Alert kind="warning" title={tr('الدفع الإلكتروني عبر PayPal قيد التفعيل')}>
+        {tr('يمكنك حالياً الدفع بالتحويل البنكي، أو التواصل معنا لإتمام الاشتراك.')}</Alert>
     );
   }
 
   return (
     <div className="stack" style={{ gap: 10 }}>
-      {state === 'loading' && <Spinner label="جارٍ تحميل PayPal" />}
-      {state === 'error' && <Alert kind="danger">تعذّر تحميل PayPal. تحقق من الاتصال ثم حدّث الصفحة.</Alert>}
+      {state === 'loading' && <Spinner label={tr('جارٍ تحميل PayPal')} />}
+      {state === 'error' && <Alert kind="danger">{tr('تعذّر تحميل PayPal. تحقق من الاتصال ثم حدّث الصفحة.')}</Alert>}
       {message && <Alert kind="danger">{message}</Alert>}
       <div ref={ref} />
     </div>

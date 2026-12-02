@@ -5,6 +5,8 @@ import { listMyNotifications, markNotificationsRead } from '../../lib/api/core';
 import { useAuth } from '../../lib/auth';
 import { formatDateTime } from '../../lib/format';
 import { useAction, useLoad } from '../../lib/hooks';
+import { tr } from '../../lib/i18n';
+import { renderStored } from '../../lib/stored';
 
 export function NotificationsPage() {
   const { profile } = useAuth();
@@ -19,8 +21,8 @@ export function NotificationsPage() {
     <>
       <div className="page-head">
         <div>
-          <h1>الإشعارات</h1>
-          <p>تنبيهات ملفاتك وعضويتك ومواعيدك.</p>
+          <h1>{tr('الإشعارات')}</h1>
+          <p>{tr('تنبيهات ملفاتك وعضويتك ومواعيدك.')}</p>
         </div>
         {unread.length > 0 && (
           <button
@@ -32,13 +34,12 @@ export function NotificationsPage() {
               reload();
             }}
           >
-            تعليم الكل كمقروء
-          </button>
+            {tr('تعليم الكل كمقروء')}</button>
         )}
       </div>
       <section className="card">
         {data.length === 0 ? (
-          <Empty icon="bell">لا توجد إشعارات.</Empty>
+          <Empty icon="bell">{tr('لا توجد إشعارات.')}</Empty>
         ) : (
           <ul className="list-plain">
             {data.map((n) => (
@@ -47,14 +48,13 @@ export function NotificationsPage() {
                   <Icon name="bell" size={18} />
                 </span>
                 <div className="grow">
-                  <p className="li-title">{n.title}</p>
-                  <p className="li-sub">{n.body}</p>
+                  <p className="li-title">{renderStored(n.tpl?.t, n.title)}</p>
+                  <p className="li-sub">{renderStored(n.tpl?.b, n.body)}</p>
                   <p className="li-sub">{formatDateTime(n.createdAt)}</p>
                 </div>
                 {n.link && (
                   <Link to={n.link} className="btn btn-ghost btn-sm" onClick={() => !n.read && markNotificationsRead([n.id])}>
-                    عرض
-                  </Link>
+                    {tr('عرض')}</Link>
                 )}
               </li>
             ))}

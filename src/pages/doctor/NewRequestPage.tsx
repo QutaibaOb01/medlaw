@@ -12,15 +12,16 @@ import { useAction } from '../../lib/hooks';
 import { useSettings } from '../../lib/settings';
 import type { RequestType } from '../../lib/types';
 import { useDoctorData } from './useDoctorData';
+import { tr } from '../../lib/i18n';
 
 const TYPES: RequestType[] = ['consultation', 'document_review', 'defense', 'urgent'];
 
 const INTRO: Record<RequestType, string> = {
-  consultation: 'اكتب سؤالك أو وصف المشكلة، وسيرد عليك محامٍ مختص كتابياً أو عبر جلسة حسب باقتك.',
-  document_review: 'ارفع المستند الذي تريد مراجعته قانونياً، وسيعيده المحامي مع ملاحظاته أو نسخة معدّلة عند الاتفاق.',
+  consultation: tr('اكتب سؤالك أو وصف المشكلة، وسيرد عليك محامٍ مختص كتابياً أو عبر جلسة حسب باقتك.'),
+  document_review: tr('ارفع المستند الذي تريد مراجعته قانونياً، وسيعيده المحامي مع ملاحظاته أو نسخة معدّلة عند الاتفاق.'),
   defense:
-    'نبدأ بالبيانات الأساسية اللازمة لفحص تعارض المصالح فقط. لا تكتب تفاصيل سرية الآن — بعد اجتياز الفحص ستتمكن من رفع المستندات التفصيلية.',
-  urgent: 'بلاغ أولي سريع ليتواصل معك الفريق القانوني في أقرب وقت.',
+    tr('نبدأ بالبيانات الأساسية اللازمة لفحص تعارض المصالح فقط. لا تكتب تفاصيل سرية الآن — بعد اجتياز الفحص ستتمكن من رفع المستندات التفصيلية.'),
+  urgent: tr('بلاغ أولي سريع ليتواصل معك الفريق القانوني في أقرب وقت.'),
 };
 
 export function NewRequestPage() {
@@ -72,16 +73,16 @@ export function NewRequestPage() {
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!form.subject.trim()) return setError('أدخل عنواناً مختصراً للطلب.');
-    if (t !== 'urgent' && form.description.trim().length < 10) return setError('أضف وصفاً أوضح (10 أحرف على الأقل).');
+    if (!form.subject.trim()) return setError(tr('أدخل عنواناً مختصراً للطلب.'));
+    if (t !== 'urgent' && form.description.trim().length < 10) return setError(tr('أضف وصفاً أوضح (10 أحرف على الأقل).'));
     if (t === 'defense' && (!form.issuingAuthority?.trim() || !form.conflictParties?.trim())) {
-      return setError('أدخل الجهة التي أصدرت الإشعار وأطراف الواقعة لفحص تعارض المصالح.');
+      return setError(tr('أدخل الجهة التي أصدرت الإشعار وأطراف الواقعة لفحص تعارض المصالح.'));
     }
-    if (t === 'defense' && !ack) return setError('يرجى قراءة ضوابط الخدمة والموافقة عليها.');
-    if (outOfQuota && !additional) return setError('استنفدت رصيدك؛ وافق على طلبها كخدمة إضافية أو رقِّ باقتك.');
+    if (t === 'defense' && !ack) return setError(tr('يرجى قراءة ضوابط الخدمة والموافقة عليها.'));
+    if (outOfQuota && !additional) return setError(tr('استنفدت رصيدك؛ وافق على طلبها كخدمة إضافية أو رقِّ باقتك.'));
     if (t === 'document_review') {
-      if ((form.pageCount ?? 0) > settings.maxDocumentPages) return setError(`الحد الأقصى ${settings.maxDocumentPages} صفحة للمستند الواحد.`);
-      if (features.uploads && !file) return setError('اختر المستند المراد مراجعته.');
+      if ((form.pageCount ?? 0) > settings.maxDocumentPages) return setError(tr('الحد الأقصى {0} صفحة للمستند الواحد.', { 0: settings.maxDocumentPages }));
+      if (features.uploads && !file) return setError(tr('اختر المستند المراد مراجعته.'));
       if (file) {
         try {
           validateFile(file, settings.maxUploadMb);
@@ -100,7 +101,7 @@ export function NewRequestPage() {
       return newId;
     });
     if (id) {
-      toast(t === 'urgent' ? 'تم إرسال البلاغ العاجل، وسنتواصل معك في أقرب وقت.' : 'تم استلام طلبك بنجاح.');
+      toast(t === 'urgent' ? tr('تم إرسال البلاغ العاجل، وسنتواصل معك في أقرب وقت.') : tr('تم استلام طلبك بنجاح.'));
       navigate(`/doctor/requests/${id}`);
     }
   };
@@ -109,8 +110,7 @@ export function NewRequestPage() {
     <>
       <Link to="/doctor" className="back-link">
         <Icon name="arrowRight" size={16} />
-        العودة إلى لوحتي
-      </Link>
+        {tr('العودة إلى لوحتي')}</Link>
       <div className="page-head">
         <div>
           <h1>{REQUEST_TYPE[t].label}</h1>
@@ -121,47 +121,44 @@ export function NewRequestPage() {
       {!can.ok ? (
         <Alert
           kind="warning"
-          title={can.reason === 'app/account-pending' ? 'حسابك قيد المراجعة' : 'تحتاج عضوية فعّالة'}
+          title={can.reason === 'app/account-pending' ? tr('حسابك قيد المراجعة') : tr('تحتاج عضوية فعّالة')}
           action={
             can.reason === 'app/membership-inactive' && (
               <Link to="/doctor/membership" className="btn btn-primary btn-sm">
-                اختر باقتك
-              </Link>
+                {tr('اختر باقتك')}</Link>
             )
           }
         >
           {can.reason === 'app/account-pending'
-            ? 'ستتمكن من تقديم الطلبات بعد اعتماد حسابك من الإدارة.'
-            : 'اشترك في إحدى الباقات أو جدّد عضويتك لتقديم هذا الطلب.'}
+            ? tr('ستتمكن من تقديم الطلبات بعد اعتماد حسابك من الإدارة.')
+            : tr('اشترك في إحدى الباقات أو جدّد عضويتك لتقديم هذا الطلب.')}
         </Alert>
       ) : (
         <form className="card stack" style={{ gap: 20, maxWidth: 880 }} onSubmit={submit} noValidate>
           {remaining !== null && !outOfQuota && (
             <Alert kind="info">
-              سيُخصم طلب واحد من رصيدك. المتبقي حالياً: <strong>{remaining}</strong>
+              {tr('سيُخصم طلب واحد من رصيدك. المتبقي حالياً: ')}<strong>{remaining}</strong>
             </Alert>
           )}
           {outOfQuota && (
             <Alert
               kind="warning"
-              title="استنفدت رصيدك من هذه الخدمة في باقتك"
+              title={tr('استنفدت رصيدك من هذه الخدمة في باقتك')}
               action={
                 <Link to="/doctor/membership" className="btn btn-outline btn-sm">
-                  ترقية الباقة
-                </Link>
+                  {tr('ترقية الباقة')}</Link>
               }
             >
               <label className="check" style={{ marginTop: 6 }}>
                 <input type="checkbox" checked={additional} onChange={(e) => setAdditional(e.target.checked)} />
                 <span>
-                  أطلبها كخدمة إضافية مدفوعة بخصم باقتك ({membership?.discountPercent}%)، ويتواصل معي الفريق لتأكيد الرسوم قبل البدء.
-                </span>
+                  {tr('أطلبها كخدمة إضافية مدفوعة بخصم باقتك ({0}%)، ويتواصل معي الفريق لتأكيد الرسوم قبل البدء.', { 0: membership?.discountPercent })}</span>
               </label>
             </Alert>
           )}
           {t === 'consultation' && <p className="hint">{legal.consultationDefinition}</p>}
           {t === 'urgent' && (
-            <Alert kind="danger" title="تنبيه مهم">
+            <Alert kind="danger" title={tr('تنبيه مهم')}>
               {legal.urgentDisclaimer}
             </Alert>
           )}
@@ -169,7 +166,7 @@ export function NewRequestPage() {
 
           <div className="form-grid">
             <Field
-              label={t === 'document_review' ? 'اسم المستند' : t === 'urgent' ? 'ماذا حدث باختصار؟' : 'عنوان الطلب'}
+              label={t === 'document_review' ? tr('اسم المستند') : t === 'urgent' ? tr('ماذا حدث باختصار؟') : tr('عنوان الطلب')}
               htmlFor="subject"
               required
               className="span-all"
@@ -179,14 +176,16 @@ export function NewRequestPage() {
 
             {t === 'consultation' && (
               <>
-                <Field label="المجال القانوني" htmlFor="legalArea" required>
+                <Field label={tr('المجال القانوني')} htmlFor="legalArea" required>
                   <select id="legalArea" className="select" value={form.legalArea} onChange={(e) => set('legalArea', e.target.value)}>
                     {LEGAL_AREAS.map((a) => (
-                      <option key={a}>{a}</option>
+                      <option key={a} value={a}>
+                        {tr(a)}
+                      </option>
                     ))}
                   </select>
                 </Field>
-                <Field label="وسيلة الرد المفضّلة" htmlFor="contactMethod" hint="حسب ما تتيحه باقتك.">
+                <Field label={tr('وسيلة الرد المفضّلة')} htmlFor="contactMethod" hint={tr('حسب ما تتيحه باقتك.')}>
                   <select
                     id="contactMethod"
                     className="select"
@@ -202,8 +201,7 @@ export function NewRequestPage() {
                 </Field>
                 <fieldset className="span-all" style={{ border: 0, padding: 0, margin: 0 }}>
                   <legend className="field-label" style={{ marginBottom: 8 }}>
-                    درجة الاستعجال
-                  </legend>
+                    {tr('درجة الاستعجال')}</legend>
                   <div className="radio-cards">
                     {(Object.keys(URGENCY) as Array<keyof typeof URGENCY>).map((u) => (
                       <label key={u} className="radio-card">
@@ -218,14 +216,16 @@ export function NewRequestPage() {
 
             {t === 'document_review' && (
               <>
-                <Field label="نوع المستند" htmlFor="documentType" required>
+                <Field label={tr('نوع المستند')} htmlFor="documentType" required>
                   <select id="documentType" className="select" value={form.documentType} onChange={(e) => set('documentType', e.target.value)}>
                     {DOCUMENT_TYPES.map((d) => (
-                      <option key={d}>{d}</option>
+                      <option key={d} value={d}>
+                        {tr(d)}
+                      </option>
                     ))}
                   </select>
                 </Field>
-                <Field label="عدد الصفحات" htmlFor="pageCount" hint={`الحد الأقصى ${settings.maxDocumentPages} صفحة.`}>
+                <Field label={tr('عدد الصفحات')} htmlFor="pageCount" hint={tr('الحد الأقصى {0} صفحة.', { 0: settings.maxDocumentPages })}>
                   <input
                     id="pageCount"
                     className="input"
@@ -241,41 +241,42 @@ export function NewRequestPage() {
 
             {t === 'defense' && (
               <>
-                <Field label="نوع الواقعة" htmlFor="incidentType" required>
+                <Field label={tr('نوع الواقعة')} htmlFor="incidentType" required>
                   <select id="incidentType" className="select" value={form.incidentType} onChange={(e) => set('incidentType', e.target.value)}>
                     {INCIDENT_TYPES.map((d) => (
-                      <option key={d}>{d}</option>
+                      <option key={d} value={d}>
+                        {tr(d)}
+                      </option>
                     ))}
                   </select>
                 </Field>
-                <Field label="الجهة التي أصدرت الإشعار" htmlFor="issuingAuthority" required>
+                <Field label={tr('الجهة التي أصدرت الإشعار')} htmlFor="issuingAuthority" required>
                   <input
                     id="issuingAuthority"
                     className="input"
-                    placeholder="مثل: النيابة العامة، لجنة الشكاوى، المحكمة"
+                    placeholder={tr('مثل: النيابة العامة، لجنة الشكاوى، المحكمة')}
                     value={form.issuingAuthority}
                     onChange={(e) => set('issuingAuthority', e.target.value)}
                   />
                 </Field>
-                <Field label="تاريخ الواقعة" htmlFor="incidentDate" hint="الوقائع السابقة للاشتراك تحتاج موافقة خاصة.">
+                <Field label={tr('تاريخ الواقعة')} htmlFor="incidentDate" hint={tr('الوقائع السابقة للاشتراك تحتاج موافقة خاصة.')}>
                   <input id="incidentDate" className="input" type="date" value={form.incidentDate} onChange={(e) => set('incidentDate', e.target.value)} />
                 </Field>
-                <Field label="تاريخ استلام الإشعار" htmlFor="noticeDate">
+                <Field label={tr('تاريخ استلام الإشعار')} htmlFor="noticeDate">
                   <input id="noticeDate" className="input" type="date" value={form.noticeDate} onChange={(e) => set('noticeDate', e.target.value)} />
                 </Field>
-                <Field label="الموعد النهائي إن وجد" htmlFor="deadline" hint="سنرسل لك تنبيهاً قبل الموعد.">
+                <Field label={tr('الموعد النهائي إن وجد')} htmlFor="deadline" hint={tr('سنرسل لك تنبيهاً قبل الموعد.')}>
                   <input id="deadline" className="input" type="date" value={form.deadline} onChange={(e) => set('deadline', e.target.value)} />
                 </Field>
                 <div className="span-all card" style={{ background: 'var(--sky)', border: 0 }}>
-                  <h3 style={{ fontSize: 16, marginBottom: 4 }}>بيانات فحص تعارض المصالح</h3>
+                  <h3 style={{ fontSize: 16, marginBottom: 4 }}>{tr('بيانات فحص تعارض المصالح')}</h3>
                   <p className="hint" style={{ marginBottom: 14 }}>
-                    نحتاج أسماء الأطراف فقط لنتأكد أن المحامي المكلّف لا يمثّل أي طرف مقابل. لا ترفق تقارير طبية الآن.
-                  </p>
+                    {tr('نحتاج أسماء الأطراف فقط لنتأكد أن المحامي المكلّف لا يمثّل أي طرف مقابل. لا ترفق تقارير طبية الآن.')}</p>
                   <div className="form-grid">
-                    <Field label="أطراف الواقعة" htmlFor="conflictParties" required hint="المشتكي أو المريض أو ذووه — الاسم كما ورد في الإشعار.">
+                    <Field label={tr('أطراف الواقعة')} htmlFor="conflictParties" required hint={tr('المشتكي أو المريض أو ذووه — الاسم كما ورد في الإشعار.')}>
                       <input id="conflictParties" className="input" value={form.conflictParties} onChange={(e) => set('conflictParties', e.target.value)} />
                     </Field>
-                    <Field label="المنشأة الطبية المعنية" htmlFor="conflictFacility">
+                    <Field label={tr('المنشأة الطبية المعنية')} htmlFor="conflictFacility">
                       <input id="conflictFacility" className="input" value={form.conflictFacility} onChange={(e) => set('conflictFacility', e.target.value)} />
                     </Field>
                   </div>
@@ -284,7 +285,7 @@ export function NewRequestPage() {
             )}
 
             <Field
-              label={t === 'urgent' ? 'تفاصيل إضافية (اختياري)' : t === 'defense' ? 'وصف مختصر للواقعة دون تفاصيل سرية' : 'الوصف'}
+              label={t === 'urgent' ? tr('تفاصيل إضافية (اختياري)') : t === 'defense' ? tr('وصف مختصر للواقعة دون تفاصيل سرية') : tr('الوصف')}
               htmlFor="description"
               required={t !== 'urgent'}
               className="span-all"
@@ -294,11 +295,11 @@ export function NewRequestPage() {
 
             {t === 'document_review' && (
               <Field
-                label="المستند"
+                label={tr('المستند')}
                 htmlFor="file"
                 required={features.uploads}
                 className="span-all"
-                hint={features.uploads ? `PDF أو صورة أو Word — حتى ${Math.min(settings.maxUploadMb, 20)} ميغابايت.` : undefined}
+                hint={features.uploads ? tr('PDF أو صورة أو Word — حتى {0} ميغابايت.', { 0: Math.min(settings.maxUploadMb, 20) }) : undefined}
               >
                 {features.uploads ? (
                   <>
@@ -310,7 +311,7 @@ export function NewRequestPage() {
                     )}
                   </>
                 ) : (
-                  <Alert kind="info">رفع الملفات قيد التفعيل. أرسل الطلب الآن وسنتواصل معك لاستلام المستند.</Alert>
+                  <Alert kind="info">{tr('رفع الملفات قيد التفعيل. أرسل الطلب الآن وسنتواصل معك لاستلام المستند.')}</Alert>
                 )}
               </Field>
             )}
@@ -318,7 +319,7 @@ export function NewRequestPage() {
 
           {t === 'defense' && (
             <>
-              <Alert kind="warning" title="مهم بخصوص التأمين">
+              <Alert kind="warning" title={tr('مهم بخصوص التأمين')}>
                 {legal.insuranceNotice}
               </Alert>
               <label className="check">
@@ -330,11 +331,10 @@ export function NewRequestPage() {
 
           <div className="form-actions">
             <button type="submit" className={`btn btn-lg ${t === 'urgent' ? 'btn-danger' : 'btn-primary'}`} disabled={busy}>
-              {busy ? (progress ? `جارٍ رفع المستند ${progress}%` : 'جارٍ الإرسال…') : t === 'urgent' ? 'إرسال البلاغ العاجل' : 'إرسال الطلب'}
+              {busy ? (progress ? tr('جارٍ رفع المستند {0}%', { 0: progress }) : tr('جارٍ الإرسال…')) : t === 'urgent' ? tr('إرسال البلاغ العاجل') : tr('إرسال الطلب')}
             </button>
             <Link to="/doctor" className="btn btn-ghost">
-              إلغاء
-            </Link>
+              {tr('إلغاء')}</Link>
           </div>
         </form>
       )}

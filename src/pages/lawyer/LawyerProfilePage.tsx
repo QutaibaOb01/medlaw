@@ -4,6 +4,7 @@ import { getMyLawyerRecord } from '../../lib/api/lawyers';
 import { useAuth } from '../../lib/auth';
 import { formatDate } from '../../lib/format';
 import { useAction, useLoad } from '../../lib/hooks';
+import { tr } from '../../lib/i18n';
 
 export function LawyerProfilePage() {
   const { profile } = useAuth();
@@ -18,51 +19,49 @@ export function LawyerProfilePage() {
     <>
       <div className="page-head">
         <div>
-          <h1>بياناتي</h1>
-          <p>بياناتك المهنية كما سجّلتها إدارة المنصة.</p>
+          <h1>{tr('بياناتي')}</h1>
+          <p>{tr('بياناتك المهنية كما سجّلتها إدارة المنصة.')}</p>
         </div>
       </div>
       <div className="cols">
         <section className="card col-main">
           {!data ? (
-            <Alert kind="warning">لم يتم ربط حسابك بسجل محامٍ بعد. تواصل مع الإدارة.</Alert>
+            <Alert kind="warning">{tr('لم يتم ربط حسابك بسجل محامٍ بعد. تواصل مع الإدارة.')}</Alert>
           ) : (
             <dl className="kv">
-              <dt>الاسم</dt>
+              <dt>{tr('الاسم')}</dt>
               <dd>{data.fullName}</dd>
-              <dt>رقم العضوية في النقابة</dt>
+              <dt>{tr('رقم العضوية في النقابة')}</dt>
               <dd className="latin">{data.licenseNumber}</dd>
-              <dt>حالة التحقق من الترخيص</dt>
+              <dt>{tr('حالة التحقق من الترخيص')}</dt>
               <dd>
                 {data.licenseVerified ? (
-                  <Badge tone="green">تم التحقق {data.licenseVerifiedAt ? `في ${formatDate(data.licenseVerifiedAt)}` : ''}</Badge>
+                  <Badge tone="green">{tr('تم التحقق {0}', { 0: data.licenseVerifiedAt ? tr('في {0}', { 0: formatDate(data.licenseVerifiedAt) }) : '' })}</Badge>
                 ) : (
-                  <Badge tone="amber">بانتظار التحقق</Badge>
+                  <Badge tone="amber">{tr('بانتظار التحقق')}</Badge>
                 )}
               </dd>
-              <dt>التخصصات</dt>
-              <dd>{data.specialties.join('، ') || '—'}</dd>
-              <dt>الهاتف</dt>
-              <dd className="ltr" style={{ textAlign: 'right' }}>
+              <dt>{tr('التخصصات')}</dt>
+              <dd>{data.specialties.map((s) => tr(s)).join(tr('، ')) || '—'}</dd>
+              <dt>{tr('الهاتف')}</dt>
+              <dd className="ltr align-page-start">
                 {data.phone || '—'}
               </dd>
-              <dt>البريد المهني</dt>
-              <dd className="ltr" style={{ textAlign: 'right' }}>
+              <dt>{tr('البريد المهني')}</dt>
+              <dd className="ltr align-page-start">
                 {data.email}
               </dd>
-              <dt>الحالة</dt>
-              <dd>{data.active ? <Badge tone="green">نشط</Badge> : <Badge tone="gray">غير نشط</Badge>}</dd>
+              <dt>{tr('الحالة')}</dt>
+              <dd>{data.active ? <Badge tone="green">{tr('نشط')}</Badge> : <Badge tone="gray">{tr('غير نشط')}</Badge>}</dd>
             </dl>
           )}
           <p className="hint" style={{ marginTop: 14 }}>
-            لتعديل بياناتك أو تخصصاتك تواصل مع إدارة المنصة.
-          </p>
+            {tr('لتعديل بياناتك أو تخصصاتك تواصل مع إدارة المنصة.')}</p>
         </section>
         <section className="card col-side stack" style={{ gap: 12 }}>
-          <h2 className="card-title">الأمان</h2>
+          <h2 className="card-title">{tr('الأمان')}</h2>
           <p className="small text-2" style={{ lineHeight: 1.8 }}>
-            لتغيير كلمة المرور نرسل لك رابطاً إلى بريدك المهني. لا تشارك بيانات دخولك مع أي شخص.
-          </p>
+            {tr('لتغيير كلمة المرور نرسل لك رابطاً إلى بريدك المهني. لا تشارك بيانات دخولك مع أي شخص.')}</p>
           {action.error && <Alert kind="danger">{action.error}</Alert>}
           <button
             type="button"
@@ -73,11 +72,10 @@ export function LawyerProfilePage() {
                 await resetPassword(profile!.email);
                 return true;
               });
-              if (ok) toast('أرسلنا رابط تغيير كلمة المرور إلى بريدك.');
+              if (ok) toast(tr('أرسلنا رابط تغيير كلمة المرور إلى بريدك.'));
             }}
           >
-            إرسال رابط تغيير كلمة المرور
-          </button>
+            {tr('إرسال رابط تغيير كلمة المرور')}</button>
         </section>
       </div>
     </>

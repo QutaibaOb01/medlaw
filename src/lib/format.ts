@@ -1,5 +1,10 @@
+import { isEn } from './i18n';
+
+const MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const WEEKDAYS_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
 // Levantine month names, as used in Jordan.
-const MONTHS = [
+const MONTHS_AR = [
   'كانون الثاني',
   'شباط',
   'آذار',
@@ -14,7 +19,9 @@ const MONTHS = [
   'كانون الأول',
 ];
 
-const WEEKDAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+const WEEKDAYS_AR = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+
+const months = () => (isEn() ? MONTHS_EN : MONTHS_AR);
 
 function toDate(value: number | string | Date): Date {
   if (value instanceof Date) return value;
@@ -29,7 +36,7 @@ export function formatDate(value?: number | string | null, opts: { year?: boolea
   if (value === undefined || value === null || value === '') return '—';
   const d = toDate(value);
   if (Number.isNaN(d.getTime())) return '—';
-  const base = `${d.getDate()} ${MONTHS[d.getMonth()]}`;
+  const base = `${d.getDate()} ${months()[d.getMonth()]}`;
   return opts.year === false ? base : `${base} ${d.getFullYear()}`;
 }
 
@@ -37,7 +44,7 @@ export function formatTime(value: number | Date): string {
   const d = toDate(value);
   let h = d.getHours();
   const m = d.getMinutes().toString().padStart(2, '0');
-  const suffix = h < 12 ? 'ص' : 'م';
+  const suffix = isEn() ? (h < 12 ? 'AM' : 'PM') : h < 12 ? 'ص' : 'م';
   h = h % 12 || 12;
   return `${h}:${m} ${suffix}`;
 }
@@ -48,12 +55,22 @@ export function formatDateTime(value?: number | null): string {
 }
 
 export function weekday(value: number | string): string {
-  return WEEKDAYS[toDate(value).getDay()];
+  return (isEn() ? WEEKDAYS_EN : WEEKDAYS_AR)[toDate(value).getDay()];
 }
 
 export function relativeTime(value: number): string {
   const diff = Date.now() - value;
   const min = Math.round(diff / 60000);
+  if (isEn()) {
+    if (min < 1) return 'just now';
+    if (min < 60) return min === 1 ? '1 minute ago' : `${min} minutes ago`;
+    const h = Math.round(min / 60);
+    if (h < 24) return h === 1 ? '1 hour ago' : `${h} hours ago`;
+    const dd = Math.round(h / 24);
+    if (dd === 1) return 'yesterday';
+    if (dd < 7) return `${dd} days ago`;
+    return formatDate(value);
+  }
   if (min < 1) return 'الآن';
   if (min < 60) return min === 1 ? 'قبل دقيقة' : min === 2 ? 'قبل دقيقتين' : `قبل ${min} دقيقة`;
   const hours = Math.round(min / 60);
@@ -66,7 +83,7 @@ export function relativeTime(value: number): string {
 
 export function formatJod(amount: number, opts: { fils?: boolean } = {}): string {
   const value = opts.fils ? amount.toFixed(3) : Number.isInteger(amount) ? String(amount) : amount.toFixed(2);
-  return `${value} د.أ`;
+  return isEn() ? `JOD ${value}` : `${value} د.أ`;
 }
 
 export function formatUsd(amount: number): string {
@@ -121,5 +138,21 @@ export function countAr(n: number, forms: [one: string, two: string, few: string
   return `${v} ${forms[3]}`;
 }
 
-export const daysAr = (n: number) => countAr(n, ['يوم واحد', 'يومان', 'أيام', 'يوماً']);
-export const hoursAr = (n: number) => countAr(n, ['ساعة واحدة', 'ساعتان', 'ساعات', 'ساعة']);
+const countEn = (n: number, one: string, many: string) => {
+  const v = Math.abs(Math.round(n));
+  return v === 1 ? `1 ${one}` : `${v} ${many}`;
+};
+
+/** Counted days / hours in the interface language. */
+export const daysAr = (n: number) => (isEn() ? countEn(n, 'day', 'days') : countAr(n, ['يوم واحد', 'يومان', 'أيام', 'يوماً']));
+export const hoursAr = (n: number) => (isEn() ? countEn(n, 'hour', 'hours') : countAr(n, ['ساعة واحدة', 'ساعتان', 'ساعات', 'ساعة']));
+export const consultationsCount = (n: number) =>
+  isEn() ? countEn(n, 'consultation', 'consultations') : countAr(n, ['استشارة واحدة', 'استشارتان', 'استشارات', 'استشارة']);
+export const reviewsCount = (n: number) => (isEn() ? countEn(n, 'review', 'reviews') : countAr(n, ['مراجعة واحدة', 'مراجعتان', 'مراجعات', 'مراجعة']));
+
+/** Language-neutral local timestamp (YYYY-MM-DD HH:mm) for audit details. */
+export function localStamp(ms: number): string {
+  const d = new Date(ms);
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}

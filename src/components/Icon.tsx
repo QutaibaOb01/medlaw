@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { isEn } from '../lib/i18n';
 
 const PATHS = {
   home: (
@@ -240,6 +241,8 @@ export function Icon({
   className?: string;
   label?: string;
 }) {
+  // arrows mean "forward" / "back": mirror them when the interface reads left-to-right
+  const shown: IconName = isEn() && name === 'arrowLeft' ? 'arrowRight' : isEn() && name === 'arrowRight' ? 'arrowLeft' : name;
   return (
     <svg
       viewBox="0 0 24 24"
@@ -255,7 +258,7 @@ export function Icon({
       aria-label={label}
       aria-hidden={label ? undefined : true}
     >
-      {PATHS[name]}
+      {PATHS[shown]}
     </svg>
   );
 }

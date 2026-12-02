@@ -7,14 +7,15 @@ import { REQUEST_TYPE } from '../../lib/constants';
 import { daysUntil, formatDate, relativeTime } from '../../lib/format';
 import { useLoad } from '../../lib/hooks';
 import type { LegalRequest, RequestType } from '../../lib/types';
+import { tr } from '../../lib/i18n';
 
 type Scope = 'open' | 'awaiting_info' | 'closed' | 'all';
 
 const SCOPES: Array<[Scope, string, (r: LegalRequest) => boolean]> = [
-  ['open', 'المفتوحة', (r) => r.status !== 'closed'],
-  ['awaiting_info', 'بانتظار مستندات', (r) => r.status === 'awaiting_info'],
-  ['closed', 'المغلقة', (r) => r.status === 'closed'],
-  ['all', 'الكل', () => true],
+  ['open', tr('المفتوحة'), (r) => r.status !== 'closed'],
+  ['awaiting_info', tr('بانتظار مستندات'), (r) => r.status === 'awaiting_info'],
+  ['closed', tr('المغلقة'), (r) => r.status === 'closed'],
+  ['all', tr('الكل'), () => true],
 ];
 
 export function LawyerFilesPage() {
@@ -40,12 +41,12 @@ export function LawyerFilesPage() {
     <>
       <div className="page-head">
         <div>
-          <h1>الملفات المسندة إليّ</h1>
-          <p>لا تظهر هنا إلا الملفات التي أسندتها الإدارة إليك بعد فحص تعارض المصالح.</p>
+          <h1>{tr('الملفات المسندة إليّ')}</h1>
+          <p>{tr('لا تظهر هنا إلا الملفات التي أسندتها الإدارة إليك بعد فحص تعارض المصالح.')}</p>
         </div>
       </div>
       <div className="toolbar">
-        <div className="pills" role="group" aria-label="تصفية حسب الحالة">
+        <div className="pills" role="group" aria-label={tr('تصفية حسب الحالة')}>
           {SCOPES.map(([s, label, fn]) => (
             <button key={s} type="button" className="pill" aria-pressed={scope === s} onClick={() => setScope(s)}>
               {label} ({data.filter(fn).length})
@@ -54,10 +55,9 @@ export function LawyerFilesPage() {
         </div>
         <div className="row" style={{ gap: 8 }}>
           <label htmlFor="ltype" className="sr-only">
-            نوع الطلب
-          </label>
+            {tr('نوع الطلب')}</label>
           <select id="ltype" className="select" style={{ width: 'auto' }} value={type} onChange={(e) => setType(e.target.value as RequestType | '')}>
-            <option value="">كل الأنواع</option>
+            <option value="">{tr('كل الأنواع')}</option>
             {(Object.keys(REQUEST_TYPE) as RequestType[]).map((t) => (
               <option key={t} value={t}>
                 {REQUEST_TYPE[t].label}
@@ -65,27 +65,26 @@ export function LawyerFilesPage() {
             ))}
           </select>
           <label htmlFor="lsearch" className="sr-only">
-            بحث
-          </label>
-          <input id="lsearch" className="input" placeholder="بحث برقم الملف أو الاسم…" value={q} onChange={(e) => setQ(e.target.value)} />
+            {tr('بحث')}</label>
+          <input id="lsearch" className="input" placeholder={tr('بحث برقم الملف أو الاسم…')} value={q} onChange={(e) => setQ(e.target.value)} />
         </div>
       </div>
       <section className="card">
         {rows.length === 0 ? (
-          <Empty>لا توجد ملفات مطابقة.</Empty>
+          <Empty>{tr('لا توجد ملفات مطابقة.')}</Empty>
         ) : (
           <div className="table-wrap">
             <table className="table" style={{ minWidth: 860 }}>
               <thead>
                 <tr>
-                  <th>رقم الملف</th>
-                  <th>الموضوع</th>
-                  <th>العضو</th>
-                  <th>النوع</th>
-                  <th>الحالة</th>
-                  <th>الأولوية</th>
-                  <th>الموعد النهائي</th>
-                  <th>آخر تحديث</th>
+                  <th>{tr('رقم الملف')}</th>
+                  <th>{tr('الموضوع')}</th>
+                  <th>{tr('العضو')}</th>
+                  <th>{tr('النوع')}</th>
+                  <th>{tr('الحالة')}</th>
+                  <th>{tr('الأولوية')}</th>
+                  <th>{tr('الموعد النهائي')}</th>
+                  <th>{tr('آخر تحديث')}</th>
                 </tr>
               </thead>
               <tbody>

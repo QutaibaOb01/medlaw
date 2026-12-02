@@ -264,7 +264,7 @@ service cloud.firestore {
         allow update, delete: if false; // immutable, dated log (§22-7)
       }
 
-      // file metadata — doctors can attach defense documents only after the conflict check (§22-5)
+      // file metadata — nobody attaches documents to a defense file before the conflict check is cleared (§22-5)
       match /files/{fileId} {
         allow read: if isAdmin()
           || (isLawyer() && parentReq().lawyerUid == request.auth.uid)
@@ -274,6 +274,7 @@ service cloud.firestore {
           && request.resource.data.uploadedBy == request.auth.uid
           && request.resource.data.version in ['original', 'revised']
           && recent(request.resource.data.createdAt)
+          && (parentReq().type != 'defense' || parentReq().conflictCheck.status == 'cleared')
           && (isAdmin()
               || (isLawyer() && parentReq().lawyerUid == request.auth.uid)
               || (parentReq().doctorId == request.auth.uid

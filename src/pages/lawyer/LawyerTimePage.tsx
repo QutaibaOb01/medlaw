@@ -7,6 +7,7 @@ import { useAuth } from '../../lib/auth';
 import { downloadCsv } from '../../lib/csv';
 import { formatDate } from '../../lib/format';
 import { useLoad } from '../../lib/hooks';
+import { tr } from '../../lib/i18n';
 
 const monthKey = (date: string) => date.slice(0, 7);
 
@@ -34,8 +35,8 @@ export function LawyerTimePage() {
     <>
       <div className="page-head">
         <div>
-          <h1>سجل العمل والمهام</h1>
-          <p>الوقت المسجّل على ملفاتك. يُسجَّل الوقت من صفحة كل ملف.</p>
+          <h1>{tr('سجل العمل والمهام')}</h1>
+          <p>{tr('الوقت المسجّل على ملفاتك. يُسجَّل الوقت من صفحة كل ملف.')}</p>
         </div>
         <button
           type="button"
@@ -43,45 +44,43 @@ export function LawyerTimePage() {
           disabled={!rows.length}
           onClick={() =>
             downloadCsv(`medlaw-time-${month || 'all'}`, rows, [
-              { label: 'التاريخ', value: (t) => t.date },
-              { label: 'رقم الملف', value: (t) => t.requestRef },
-              { label: 'المهمة', value: (t) => t.task },
-              { label: 'الدقائق', value: (t) => t.minutes },
+              { label: tr('التاريخ'), value: (t) => t.date },
+              { label: tr('رقم الملف'), value: (t) => t.requestRef },
+              { label: tr('المهمة'), value: (t) => t.task },
+              { label: tr('الدقائق'), value: (t) => t.minutes },
             ])
           }
         >
           <Icon name="download" size={18} />
-          تصدير CSV
-        </button>
+          {tr('تصدير CSV')}</button>
       </div>
 
       <div className="toolbar">
-        <div className="pills" role="group" aria-label="الشهر">
+        <div className="pills" role="group" aria-label={tr('الشهر')}>
           <button type="button" className="pill" aria-pressed={!month} onClick={() => setMonth('')}>
-            كل الفترات
-          </button>
+            {tr('كل الفترات')}</button>
           {months.map((m) => (
             <button key={m} type="button" className="pill latin" aria-pressed={month === m} onClick={() => setMonth(m)}>
               {m}
             </button>
           ))}
         </div>
-        <strong>المجموع: {formatMinutes(totalMinutes(rows))}</strong>
+        <strong>{tr('المجموع: {0}', { 0: formatMinutes(totalMinutes(rows)) })}</strong>
       </div>
 
       <div className="cols">
         <section className="card col-main">
           {rows.length === 0 ? (
-            <Empty icon="timer">لا يوجد وقت مسجّل.</Empty>
+            <Empty icon="timer">{tr('لا يوجد وقت مسجّل.')}</Empty>
           ) : (
             <div className="table-wrap">
               <table className="table" style={{ minWidth: 560 }}>
                 <thead>
                   <tr>
-                    <th>التاريخ</th>
-                    <th>الملف</th>
-                    <th>المهمة المنجزة</th>
-                    <th>المدة</th>
+                    <th>{tr('التاريخ')}</th>
+                    <th>{tr('الملف')}</th>
+                    <th>{tr('المهمة المنجزة')}</th>
+                    <th>{tr('مدة العمل')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -104,8 +103,7 @@ export function LawyerTimePage() {
         </section>
         <section className="card col-side">
           <h2 className="card-title" style={{ marginBottom: 10 }}>
-            حسب الملف
-          </h2>
+            {tr('حسب الملف')}</h2>
           <ul className="list-plain">
             {byFile.map((f) => (
               <li key={f.requestId} className="list-item" style={{ justifyContent: 'space-between' }}>

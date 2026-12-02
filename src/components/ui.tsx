@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useState, type ReactNode } from
 import { ACCOUNT_STATUS, PAYMENT_STATUS, PRIORITY, REQUEST_STATUS, type Tone } from '../lib/constants';
 import type { AccountStatus, PaymentStatus, Priority, RequestStatus } from '../lib/types';
 import { Icon, type IconName } from './Icon';
+import { tr } from '../lib/i18n';
 
 export function Badge({ tone = 'gray', children }: { tone?: Tone; children: ReactNode }) {
   return <span className={`badge badge-${tone}`}>{children}</span>;
@@ -24,7 +25,7 @@ export function PaymentStatusBadge({ status }: { status: PaymentStatus }) {
 
 export function PriorityBadge({ priority }: { priority: Priority }) {
   const p = PRIORITY[priority];
-  return <Badge tone={p.tone}>أولوية {p.label}</Badge>;
+  return <Badge tone={p.tone}>{tr('أولوية {0}', { 0: p.label })}</Badge>;
 }
 
 type AlertKind = 'info' | 'success' | 'warning' | 'danger';
@@ -91,7 +92,7 @@ export function Field({
   );
 }
 
-export function Spinner({ label = 'جارٍ التحميل' }: { label?: string }) {
+export function Spinner({ label = tr('جارٍ التحميل') }: { label?: string }) {
   return (
     <div className="spinner" role="status" aria-label={label}>
       <span className="sr-only">{label}</span>
@@ -122,12 +123,11 @@ export function LoadError({ message, onRetry }: { message: string; onRetry?: () 
   return (
     <Alert
       kind="danger"
-      title="تعذّر تحميل البيانات"
+      title={tr('تعذّر تحميل البيانات')}
       action={
         onRetry && (
           <button type="button" className="btn btn-sm btn-outline" onClick={onRetry}>
-            إعادة المحاولة
-          </button>
+            {tr('إعادة المحاولة')}</button>
         )
       }
     >

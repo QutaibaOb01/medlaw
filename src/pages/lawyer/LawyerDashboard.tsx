@@ -9,6 +9,8 @@ import { EVENT_KIND, PRIORITY, REQUEST_TYPE } from '../../lib/constants';
 import { daysAr, daysUntil, formatDate, formatDateTime, relativeTime, weekday } from '../../lib/format';
 import { useLoad } from '../../lib/hooks';
 import type { LegalRequest } from '../../lib/types';
+import { tr } from '../../lib/i18n';
+import { renderStored } from '../../lib/stored';
 
 const PRIORITY_RANK = { high: 0, medium: 1, standard: 2 } as const;
 
@@ -59,39 +61,37 @@ export function LawyerDashboard() {
     <>
       <div className="page-head">
         <div>
-          <h1>أهلاً، {profile?.fullName}</h1>
-          <p>الملفات المسندة إليك فقط، مع مواعيدها ومهامها.</p>
+          <h1>{tr('أهلاً، {0}', { 0: profile?.fullName })}</h1>
+          <p>{tr('الملفات المسندة إليك فقط، مع مواعيدها ومهامها.')}</p>
         </div>
         <Link to="/lawyer/files" className="btn btn-primary">
           <Icon name="folder" size={18} />
-          كل ملفاتي
-        </Link>
+          {tr('كل ملفاتي')}</Link>
       </div>
 
       <div className="stats">
         <div className="stat">
-          <span className="stat-label">الملفات المفتوحة</span>
+          <span className="stat-label">{tr('الملفات المفتوحة')}</span>
           <span className="stat-value">{open.length}</span>
-          <span className="xsmall muted">من أصل {files.length} ملفاً مسنداً</span>
+          <span className="xsmall muted">{tr('من أصل {0} ملفاً مسنداً', { 0: files.length })}</span>
         </div>
         <div className="stat">
-          <span className="stat-label">تحتاج إجراءً منك</span>
+          <span className="stat-label">{tr('تحتاج إجراءً منك')}</span>
           <span className="stat-value">{action.length}</span>
-          <span className="xsmall muted">ملفات جديدة أو بمواعيد قريبة</span>
+          <span className="xsmall muted">{tr('ملفات جديدة أو بمواعيد قريبة')}</span>
         </div>
         <div className="stat">
-          <span className="stat-label">بانتظار مستندات من الطبيب</span>
+          <span className="stat-label">{tr('بانتظار مستندات من الطبيب')}</span>
           <span className="stat-value">{waitingDoctor.length}</span>
-          <span className="xsmall muted">طلبات استكمال قائمة</span>
+          <span className="xsmall muted">{tr('طلبات استكمال قائمة')}</span>
         </div>
         <div className="stat">
-          <span className="stat-label">ساعات العمل هذا الشهر</span>
+          <span className="stat-label">{tr('ساعات العمل هذا الشهر')}</span>
           <span className="stat-value" style={{ fontSize: 26 }}>
             {formatMinutes(monthMinutes)}
           </span>
           <Link to="/lawyer/time" className="xsmall">
-            سجل العمل
-          </Link>
+            {tr('سجل العمل')}</Link>
         </div>
       </div>
 
@@ -99,13 +99,13 @@ export function LawyerDashboard() {
         <div className="col-main">
           <section className="card">
             <div className="card-header">
-              <h2 className="card-title">ملفات تحتاج إجراءً</h2>
+              <h2 className="card-title">{tr('ملفات تحتاج إجراءً')}</h2>
               <Link to="/lawyer/files" className="link-arrow small">
-                كل الملفات <Icon name="arrowLeft" size={16} />
+                {tr('كل الملفات ')}<Icon name="arrowLeft" size={16} />
               </Link>
             </div>
             {action.length === 0 ? (
-              <Empty icon="check">لا توجد ملفات بانتظارك الآن.</Empty>
+              <Empty icon="check">{tr('لا توجد ملفات بانتظارك الآن.')}</Empty>
             ) : (
               <ul className="list-plain" style={{ gap: 8 }}>
                 {action.slice(0, 8).map((r) => (
@@ -117,7 +117,7 @@ export function LawyerDashboard() {
                       <div className="grow">
                         <p className="li-title">{r.subject}</p>
                         <p className="li-sub">
-                          <span className="latin">{r.ref}</span> · {REQUEST_TYPE[r.type].short} · {r.doctorName} · آخر تحديث {relativeTime(r.updatedAt)}
+                          <span className="latin">{r.ref}</span> {tr(' · {0} · {1} · آخر تحديث {2}', { 0: REQUEST_TYPE[r.type].short, 1: r.doctorName, 2: relativeTime(r.updatedAt) })}
                         </p>
                       </div>
                       <div className="stack" style={{ gap: 6, alignItems: 'flex-end' }}>
@@ -133,18 +133,18 @@ export function LawyerDashboard() {
 
           <section className="card">
             <div className="card-header">
-              <h2 className="card-title">المواعيد النهائية القريبة</h2>
+              <h2 className="card-title">{tr('المواعيد النهائية القريبة')}</h2>
             </div>
             {deadlines.length === 0 ? (
-              <p className="muted small">لا توجد مواعيد نهائية خلال الأسابيع الثلاثة القادمة.</p>
+              <p className="muted small">{tr('لا توجد مواعيد نهائية خلال الأسابيع الثلاثة القادمة.')}</p>
             ) : (
               <div className="table-wrap">
                 <table className="table">
                   <thead>
                     <tr>
-                      <th>الملف</th>
-                      <th>الموعد النهائي</th>
-                      <th>المتبقي</th>
+                      <th>{tr('الملف')}</th>
+                      <th>{tr('الموعد النهائي')}</th>
+                      <th>{tr('المتبقي')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -172,13 +172,13 @@ export function LawyerDashboard() {
         <div className="col-side">
           <section className="card">
             <div className="card-header">
-              <h2 className="card-title">المواعيد القادمة</h2>
+              <h2 className="card-title">{tr('المواعيد القادمة')}</h2>
               <Link to="/lawyer/calendar" className="link-arrow small">
-                التقويم <Icon name="arrowLeft" size={16} />
+                {tr('التقويم ')}<Icon name="arrowLeft" size={16} />
               </Link>
             </div>
             {next.length === 0 ? (
-              <p className="muted small">لا توجد مواعيد خلال 30 يوماً.</p>
+              <p className="muted small">{tr('لا توجد مواعيد خلال 30 يوماً.')}</p>
             ) : (
               <ul className="list-plain" style={{ gap: 8 }}>
                 {next.slice(0, 5).map((ev) => (
@@ -204,13 +204,13 @@ export function LawyerDashboard() {
 
           <section className="card">
             <div className="card-header">
-              <h2 className="card-title">آخر الإشعارات</h2>
+              <h2 className="card-title">{tr('آخر الإشعارات')}</h2>
               <Link to="/lawyer/notifications" className="link-arrow small">
-                الكل <Icon name="arrowLeft" size={16} />
+                {tr('الكل ')}<Icon name="arrowLeft" size={16} />
               </Link>
             </div>
             {notifications.length === 0 ? (
-              <p className="muted small">لا توجد إشعارات.</p>
+              <p className="muted small">{tr('لا توجد إشعارات.')}</p>
             ) : (
               <ul className="list-plain" style={{ gap: 6 }}>
                 {notifications.map((n) => (
@@ -218,10 +218,10 @@ export function LawyerDashboard() {
                     <div className="grow">
                       {n.link ? (
                         <Link to={n.link} className="li-title">
-                          {n.title}
+                          {renderStored(n.tpl?.t, n.title)}
                         </Link>
                       ) : (
-                        <p className="li-title">{n.title}</p>
+                        <p className="li-title">{renderStored(n.tpl?.t, n.title)}</p>
                       )}
                       <p className="li-sub">{relativeTime(n.createdAt)}</p>
                     </div>
@@ -232,14 +232,11 @@ export function LawyerDashboard() {
           </section>
 
           <section className="card stack" style={{ gap: 8 }}>
-            <h2 className="card-title">ضوابط الوصول</h2>
+            <h2 className="card-title">{tr('ضوابط الوصول')}</h2>
             <p className="small text-2" style={{ lineHeight: 1.8 }}>
-              تظهر لك الملفات المسندة إليك فقط، وتُسجَّل كل الإجراءات وعمليات فتح المستندات في سجل تدقيق غير قابل للتعديل. الأولوية:{' '}
-              {Object.values(PRIORITY)
+              {tr('تظهر لك الملفات المسندة إليك فقط، وتُسجَّل كل الإجراءات وعمليات فتح المستندات في سجل تدقيق غير قابل للتعديل. الأولوية: {0} يحدّدها فريق الإدارة.', { 0: Object.values(PRIORITY)
                 .map((p) => p.label)
-                .join(' / ')}{' '}
-              يحدّدها فريق الإدارة.
-            </p>
+                .join(' / ') })}</p>
           </section>
         </div>
       </div>

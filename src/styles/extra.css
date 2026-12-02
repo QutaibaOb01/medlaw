@@ -355,3 +355,114 @@ a.list-item:hover {
     max-width: none;
   }
 }
+
+/* ---------- Language switch & left-to-right (English) layout ---------- */
+
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lang-switch:hover {
+  background: var(--app-bg);
+}
+
+.lang-switch:focus-visible {
+  outline: 3px solid var(--teal-bright);
+  outline-offset: 2px;
+}
+
+.lang-switch.on-dark {
+  width: 100%;
+  justify-content: center;
+  border-color: var(--navy-line);
+  color: var(--on-dark);
+}
+
+.lang-switch.on-dark:hover {
+  background: var(--navy-2);
+}
+
+[dir='rtl'] .align-page-start {
+  text-align: right;
+}
+
+[dir='ltr'] .align-page-start {
+  text-align: left;
+}
+
+[dir='ltr'] .select {
+  background-position: right 14px center;
+}
+
+[dir='ltr'] .side-link.active {
+  box-shadow: inset 4px 0 0 var(--teal-bright);
+}
+
+[dir='ltr'] .icon-btn .dot {
+  left: auto;
+  right: 10px;
+}
+
+[dir='ltr'] body {
+  letter-spacing: 0;
+}
+
+@media (max-width: 600px) {
+  .header-actions .lang-switch span {
+    display: none;
+  }
+}
+
+/* English labels are longer: tighten the navigation and lay the trust strip out as four equal columns. */
+[dir='ltr'] .nav-pill {
+  font-size: 14.5px;
+}
+
+[dir='ltr'] .nav-pill a {
+  padding-inline: 11px;
+}
+
+@media (min-width: 1024px) {
+  [dir='ltr'] .trust ul {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px 24px;
+  }
+}
+
+
+/* Reference numbers (DEF-2026-K7Q2M, INV-…) stay on one line inside tables. */
+.table td .latin {
+  white-space: nowrap;
+}
+
+/* Account buttons inside the phone menu (see SiteLayout). */
+.nav-mobile-actions {
+  display: none;
+}
+
+@media (max-width: 560px) {
+  .nav-mobile-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .nav-mobile-actions .btn {
+    flex: 1 1 140px;
+  }
+}
+
